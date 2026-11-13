@@ -39,7 +39,7 @@ Le cahier des charges complet se trouve dans `docs/00_cahier_des_charges.md`. En
   - RG‑04 / RG‑05 : modification possible tant que la commande n'est pas payée, et toujours tracée ;
   - RG‑06 : le prix est copié dans la ligne de commande ;
   - RG‑08 / RG‑09 : paiements multiples, pourboire exclu du total, rendu = reçu − montant − pourboire ;
-  - RG‑15 : une journée clôturée n'accepte plus de paiement.
+  - RG‑15 / RG‑16 : aucun paiement avant l’ouverture de la caisse ni après sa fermeture ; une caisse fermée ne se rouvre pas.
 - **8 besoins non fonctionnels** : sécurité (BCrypt, contrôle d'accès), fiabilité (transactions), ergonomie mobile…
 
 ## 3. Conception UML
@@ -118,7 +118,8 @@ Une transaction Hibernate entoure **toute** la requête HTTP :
 | Écran des commandes | `/commandes` | BF‑40 |
 | Caisse + calculatrice | `/caisse` | BF‑20, BF‑26 |
 | Encaissement | `/caisse/encaisser` | BF‑21 → BF‑25 |
-| Clôture | `/caisse/cloture` | BF‑27 |
+| Ouvrir / Fermer la caisse | `/caisse/session` | BF‑27 |
+| Menu | `/menu` | BF‑29 |
 | Statistiques | `/admin` | BF‑35, BF‑37 → BF‑39 |
 | CRUD | `/admin/categories`, `/produits`, `/tables`, `/utilisateurs` | BF‑30 → BF‑33 |
 | Stock | `/admin/stock` | BF‑34, BF‑35 |
@@ -135,10 +136,11 @@ Les agrégations utilisent du **HQL** avec `group by`, `sum` et `count` (`Statis
 
 ## 6. Tests
 
-- **21 tests unitaires JUnit 5** (`mvn test`), sans base de données :
+- **23 tests unitaires JUnit 5** (`mvn test`), sans base de données :
   - `CommandeServiceTest` : totaux, copie du prix, différences tracées, stock, validation avant modification, retour en préparation ;
   - `PaiementServiceTest` : rendu de monnaie, pourboire exclu, addition partagée, montants refusés, variation en % ;
-  - `StatutCommandeTest` : transitions du diagramme d'états, règles d'accès par rôle.
+  - `StatutCommandeTest` : transitions du diagramme d’états, règles d’accès par rôle ;
+  - `SessionCaisseTest` : ouverture / fermeture, espèces attendues.
 - **Tests manuels** des scénarios des descriptions textuelles (étape 2). *Compléter avec un tableau : scénario, résultat attendu, résultat obtenu.*
 
 ## 7. Gestion de version

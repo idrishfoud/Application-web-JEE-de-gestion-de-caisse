@@ -47,7 +47,9 @@ public class AuthFilter implements Filter {
     /** Règles d'accès par préfixe d'URL. */
     static boolean autorise(String chemin, Role role) {
         Set<Role> roles;
-        if (chemin.startsWith("/admin")) roles = EnumSet.of(Role.ADMIN);
+        // Diagramme de cas d'utilisation : « Gérer les tables » est relié à l'Admin ET au Serveur
+        if (chemin.startsWith("/admin/tables")) roles = EnumSet.of(Role.ADMIN, Role.SERVEUR);
+        else if (chemin.startsWith("/admin")) roles = EnumSet.of(Role.ADMIN);
         else if (chemin.startsWith("/caisse")) roles = EnumSet.of(Role.CAISSIER, Role.ADMIN);
         else if (chemin.startsWith("/serveur")) roles = EnumSet.of(Role.SERVEUR, Role.ADMIN);
         else roles = EnumSet.allOf(Role.class); // accueil, écran des commandes, tickets, déconnexion

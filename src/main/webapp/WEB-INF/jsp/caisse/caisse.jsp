@@ -3,7 +3,15 @@
 <c:set var="rafraichir" value="60"/>
 <%@ include file="/WEB-INF/jsp/commun/entete.jspf" %>
 <h1>Caisse</h1>
-<c:if test="${cloturee}"><p class="flash ko">La journée est clôturée : plus aucun paiement n'est accepté aujourd'hui.</p></c:if>
+<c:choose>
+    <c:when test="${empty caisseJour}">
+        <p class="flash ko">La caisse n'est pas ouverte : aucun paiement n'est possible.
+            <a class="btn petit" href="${ctx}/caisse/session">Ouvrir la caisse</a></p>
+    </c:when>
+    <c:when test="${not caisseJour.ouverte}">
+        <p class="flash ko">La caisse est fermée : plus aucun paiement n'est accepté aujourd'hui.</p>
+    </c:when>
+</c:choose>
 
 <div class="deux-colonnes">
     <div>

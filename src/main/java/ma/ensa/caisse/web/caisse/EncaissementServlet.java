@@ -40,7 +40,13 @@ public class EncaissementServlet extends BaseServlet {
                     lireDecimal(req, "montant"), lireDecimal(req, "montantRecu"), lireDecimal(req, "pourboire"));
             String message = "Paiement de " + p.getMontant() + " DH enregistré";
             if (p.getMode() == ModePaiement.ESPECES) message += " · Rendu : " + p.getRenduMonnaie() + " DH";
-            if (p.getCommande().getStatut() == StatutCommande.PAYEE) message += " · Commande soldée, table libérée.";
+            if (p.getCommande().getStatut() == StatutCommande.PAYEE) {
+                // « Encaisser une commande » <<include>> « Générer un ticket » : le ticket est produit
+                // automatiquement ; l'imprimer reste un choix (<<extend>> « Imprimer un ticket »).
+                succes(req, message + " · Commande soldée, table libérée.");
+                rediriger(req, resp, "/ticket/client?id=" + id);
+                return;
+            }
             succes(req, message);
         } catch (MetierException e) {
             erreur(req, e);

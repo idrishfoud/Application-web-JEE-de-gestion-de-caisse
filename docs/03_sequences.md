@@ -112,15 +112,15 @@ C --> Serveur : redirect /ticket/modification?id=..&version=..
 actor Caissier
 participant "EncaissementServlet" as C
 participant "PaiementService" as S
-participant "ClotureDao" as KD
+participant "SessionCaisseDao" as KD
 participant "Commande" as CMD
 participant "PaiementDao" as PD
 
 loop tant que reste à payer > 0 (une itération par personne)
   Caissier -> C : POST /caisse/encaisser (montant, mode, reçu, pourboire)
   C -> S : payer(commandeId, caissier, montant, mode, recu, pourboire)
-  S -> KD : journeeCloturee(aujourd'hui) ?
-  KD --> S : false
+  S -> KD : duJour(aujourd'hui)
+  KD --> S : session ouverte (sinon refus, RG-15 / RG-16)
   S -> CMD : getResteAPayer()
   S -> S : vérifier 0 < montant ≤ reste
   S -> S : rendu = recu - montant - pourboire (≥ 0)

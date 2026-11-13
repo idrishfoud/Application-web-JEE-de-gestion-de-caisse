@@ -5,7 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import ma.ensa.caisse.model.Commande;
-import ma.ensa.caisse.service.ClotureService;
+import ma.ensa.caisse.service.CaisseService;
 import ma.ensa.caisse.service.CommandeService;
 import ma.ensa.caisse.util.MetierException;
 
@@ -24,7 +24,7 @@ import java.time.LocalDateTime;
 public class TicketServlet extends BaseServlet {
 
     private final CommandeService commandeService = new CommandeService();
-    private final ClotureService clotureService = new ClotureService();
+    private final CaisseService caisseService = new CaisseService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -33,9 +33,9 @@ public class TicketServlet extends BaseServlet {
         try {
             if (type.equals("bilan")) {
                 LocalDate jour = LocalDate.now();
-                var cloture = clotureService.duJour(jour);
-                req.setAttribute("bilan", cloture != null ? cloture : clotureService.bilan(jour));
-                req.setAttribute("cloturee", cloture != null);
+                var caisse = caisseService.sessionDuJour(jour);
+                req.setAttribute("bilan", caisseService.bilan(jour));
+                req.setAttribute("cloturee", caisse != null && !caisse.isOuverte());
                 vue(req, resp, "ticket/bilan");
                 return;
             }

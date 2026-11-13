@@ -46,5 +46,9 @@ class StatutCommandeTest {
         assertFalse(AuthFilterAcces.autorise("/caisse", Role.SERVEUR));
         assertFalse(AuthFilterAcces.autorise("/serveur/tables", Role.CAISSIER));
         assertTrue(AuthFilterAcces.autorise("/commandes", Role.SERVEUR));
+        assertTrue(AuthFilterAcces.autorise("/admin/tables", Role.SERVEUR));   // Serveur → Gérer les tables
+        assertFalse(AuthFilterAcces.autorise("/admin/tables", Role.CAISSIER));
+        assertFalse(AuthFilterAcces.autorise("/admin/categories", Role.SERVEUR));
+        assertTrue(AuthFilterAcces.autorise("/menu", Role.CAISSIER));          // Consulter le menu
     }
 }

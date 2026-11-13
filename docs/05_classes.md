@@ -82,16 +82,20 @@ class MouvementStock {
   -type : TypeMouvement
   -quantite : int
 }
-class ClotureCaisse {
+class SessionCaisse {
   -id : Long
   -jour : LocalDate {unique}
-  -dateCloture : LocalDateTime
+  -dateOuverture : LocalDateTime
+  -fondDeCaisse : BigDecimal
+  -dateFermeture : LocalDateTime [0..1]
   -nbCommandes : int
   -nbAnnulations : int
   -totalEspeces : BigDecimal
   -totalCarte : BigDecimal
   -totalPourboires : BigDecimal
   +getTotalVentes() : BigDecimal
+  +getEspecesAttendues() : BigDecimal
+  +isOuverte() : boolean
 }
 
 Utilisateur --> Role
@@ -110,7 +114,8 @@ Commande "1" *-- "0..*" Paiement : paiements
 Utilisateur "1" -- "0..*" Paiement : < encaissé par
 Produit "1" -- "0..*" MouvementStock
 Utilisateur "1" -- "0..*" MouvementStock : < fait par
-Utilisateur "1" -- "0..*" ClotureCaisse : < clôturée par
+Utilisateur "1" -- "0..*" SessionCaisse : < ouverte par
+Utilisateur "0..1" -- "0..*" SessionCaisse : < fermée par
 @enduml
 ```
 
@@ -124,7 +129,7 @@ Utilisateur "1" -- "0..*" ClotureCaisse : < clôturée par
 | `BigDecimal` pour l'argent | `double` fait des erreurs d'arrondi (0.1 + 0.2 ≠ 0.3). Jamais de `double` pour de l'argent |
 | `getTotal()` calculé, pas stocké | une seule source de vérité : les lignes. Pas de risque d'incohérence |
 | `MouvementStock` | trace chaque entrée et sortie de stock (qui, quand, pourquoi) au lieu de modifier une quantité sans trace |
-| `ClotureCaisse.jour` unique | RG‑15 : une seule clôture par jour |
+| `SessionCaisse.jour` unique, `dateFermeture` vide tant que la caisse est ouverte | cas « Ouvrir / Fermer la caisse » : une session par jour (RG‑15, RG‑16) ; le fond de caisse permet de calculer les espèces attendues dans le tiroir |
 | `TableRestaurant` et pas `Table` | `TABLE` est un mot réservé SQL |
 | `actif` / `active` / `disponible` | on **désactive** au lieu de supprimer, pour ne pas casser l'historique (RG‑14) |
 
@@ -141,4 +146,4 @@ Utilisateur "1" -- "0..*" ClotureCaisse : < clôturée par
 
 ## Tables générées (étape 6)
 
-`utilisateur`, `table_restaurant`, `categorie`, `produit`, `commande`, `ligne_commande`, `modification_commande`, `paiement`, `mouvement_stock`, `cloture_caisse`. Chaque `@ManyToOne` crée une **clé étrangère**.
+`utilisateur`, `table_restaurant`, `categorie`, `produit`, `commande`, `ligne_commande`, `modification_commande`, `paiement`, `mouvement_stock`, `session_caisse`. Chaque `@ManyToOne` crée une **clé étrangère**.

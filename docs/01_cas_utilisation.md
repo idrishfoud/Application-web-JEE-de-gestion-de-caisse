@@ -1,106 +1,110 @@
 # Étape 1 : Diagramme de cas d'utilisation
 
-> Les diagrammes sont écrits en **PlantUML**. Pour les voir : plugin *PlantUML Integration* d'IntelliJ, extension VS Code *PlantUML*, ou copier le bloc sur https://www.plantuml.com/plantuml.
+> Ce fichier reproduit en **PlantUML** le diagramme du binôme (réalisé sous Astah). Le code de l'application a été aligné sur ce diagramme.
 
 ## Pourquoi ce diagramme ?
-Il montre **qui** utilise le système et **pour faire quoi**, sans parler de technique. C'est le premier diagramme du rapport. Chaque cas vient d'un ou plusieurs besoins `BF‑xx` du cahier des charges.
+Il montre **qui** utilise le système et **pour faire quoi**, sans parler de technique. Chaque cas vient d'un ou plusieurs besoins `BF‑xx` du cahier des charges.
 
 ## Choix de modélisation
-- **Héritage d'acteurs** : *Serveur*, *Caissier* et *Administrateur* sont tous des *Utilisateurs authentifiés*. On fait hériter les trois d'un acteur abstrait, ce qui évite de relier « S'authentifier » trois fois.
-- **`<<include>>`** : le cas inclus est **toujours** exécuté. Exemple : *Saisir une commande* inclut toujours *Imprimer le reçu cuisine*.
-- **`<<extend>>`** : le cas étendu est **optionnel**. Exemple : *Encaisser* est étendu par *Partager l'addition* et *Enregistrer un pourboire*.
+- **Héritage d'acteurs** : *Admin*, *Caissier* et *Serveur* sont tous du *Personnel*. Ils héritent donc de « S'authentifier ».
+- **`<<include>>`** : le cas inclus est **toujours** exécuté. La flèche va **du cas de base vers le cas inclus**.
+  - *Créer une commande* inclut *Sélectionner une table* et *Ajouter des produits*.
+  - *Encaisser une commande* inclut *Vérifier le paiement* et *Générer un ticket*.
+- **`<<extend>>`** : le cas qui étend est **optionnel**. La flèche va **du cas optionnel vers le cas de base**.
+  - *Imprimer un ticket* étend *Générer un ticket* : le ticket est toujours généré, son impression est un choix.
 - Le **Chef** et le **Client** n'apparaissent pas : ils n'utilisent pas l'application.
 
 ```plantuml
 @startuml cas_utilisation
 left to right direction
 skinparam packageStyle rectangle
-skinparam actorStyle awesome
 
-actor "Utilisateur" as U
-actor "Serveur" as S
+actor "Personnel" as P
+actor "Admin" as A
 actor "Caissier" as C
-actor "Administrateur" as A
-U <|-- S
-U <|-- C
-U <|-- A
+actor "Serveur" as S
+P <|-- A
+P <|-- C
+P <|-- S
 
-rectangle "Gestion de caisse" {
+rectangle "Gestion de caisse d'un restaurant" {
   usecase "S'authentifier" as UC_AUTH
-  usecase "Consulter l'écran\ndes commandes" as UC_ECRAN
-
-  usecase "Consulter le plan des tables" as UC_TABLES
-  usecase "Saisir une commande" as UC_SAISIR
+  usecase "Gérer les utilisateurs" as UC_USR
+  usecase "Gérer les produits" as UC_PROD
+  usecase "Gérer les catégories" as UC_CAT
+  usecase "Consulter les statistiques" as UC_STAT
+  usecase "Gérer les tables" as UC_TAB
+  usecase "Consulter les commandes" as UC_CMD
+  usecase "Consulter le menu" as UC_MENU
+  usecase "Ouvrir / Fermer la caisse" as UC_CAISSE
+  usecase "Encaisser une commande" as UC_ENC
+  usecase "Vérifier le paiement" as UC_VERIF
+  usecase "Générer un ticket" as UC_GEN
+  usecase "Imprimer un ticket" as UC_IMP
+  usecase "Créer une commande" as UC_CREER
+  usecase "Sélectionner une table" as UC_SEL
+  usecase "Ajouter des produits" as UC_AJOUT
   usecase "Modifier une commande" as UC_MODIF
   usecase "Annuler une commande" as UC_ANNUL
-  usecase "Changer le statut\nd'une commande" as UC_STATUT
-  usecase "Imprimer le reçu cuisine" as UC_RECU
-  usecase "Imprimer le bon\nde modification" as UC_BON
-
-  usecase "Encaisser une commande" as UC_ENC
-  usecase "Partager l'addition" as UC_SPLIT
-  usecase "Enregistrer un pourboire" as UC_TIP
-  usecase "Calculer le rendu\nde monnaie" as UC_RENDU
-  usecase "Imprimer le ticket client" as UC_TICKET
-  usecase "Utiliser la calculatrice" as UC_CALC
-  usecase "Clôturer la journée" as UC_CLOT
-
-  usecase "Gérer les catégories" as UC_CAT
-  usecase "Gérer les produits" as UC_PROD
-  usecase "Gérer les tables" as UC_TAB
-  usecase "Gérer les utilisateurs" as UC_USR
-  usecase "Gérer le stock" as UC_STOCK
-  usecase "Consulter l'historique" as UC_HIST
-  usecase "Consulter les statistiques" as UC_STAT
 }
 
-U --> UC_AUTH
-U --> UC_ECRAN
+P --> UC_AUTH
 
-S --> UC_TABLES
-S --> UC_SAISIR
+A --> UC_USR
+A --> UC_PROD
+A --> UC_CAT
+A --> UC_STAT
+A --> UC_TAB
+A --> UC_CMD
+
+C --> UC_CMD
+C --> UC_MENU
+C --> UC_CAISSE
+C --> UC_ENC
+C --> UC_GEN
+C --> UC_IMP
+
+S --> UC_TAB
+S --> UC_CMD
+S --> UC_MENU
+S --> UC_CREER
 S --> UC_MODIF
 S --> UC_ANNUL
-S --> UC_STATUT
 
-UC_SAISIR ..> UC_RECU : <<include>>
-UC_MODIF ..> UC_BON : <<include>>
-
-C --> UC_ENC
-C --> UC_CALC
-C --> UC_CLOT
-UC_SPLIT ..> UC_ENC : <<extend>>
-UC_TIP ..> UC_ENC : <<extend>>
-UC_RENDU ..> UC_ENC : <<extend>>
-UC_ENC ..> UC_TICKET : <<include>>
-
-A --> UC_CAT
-A --> UC_PROD
-A --> UC_TAB
-A --> UC_USR
-A --> UC_STOCK
-A --> UC_HIST
-A --> UC_STAT
+UC_CREER ..> UC_SEL : <<include>>
+UC_CREER ..> UC_AJOUT : <<include>>
+UC_ENC ..> UC_VERIF : <<include>>
+UC_ENC ..> UC_GEN : <<include>>
+UC_IMP ..> UC_GEN : <<extend>>
 @enduml
 ```
 
-## Correspondance cas ↔ besoins
+> ⚠️ **Correction à reporter dans le fichier Astah** : la flèche `<<extend>>` doit **partir de « Imprimer un ticket »** et pointer vers « Générer un ticket ». Sur la première version, elle était dessinée dans l'autre sens.
 
-| Cas d'utilisation | Besoins |
+## Correspondance cas d'utilisation ↔ code
+
+| Cas d'utilisation | Acteurs | Où dans l'application |
+|---|---|---|
+| S'authentifier | Personnel | `/login`, `AuthFilter` |
+| Gérer les utilisateurs / produits / catégories | Admin | `/admin/utilisateurs`, `/admin/produits`, `/admin/categories` |
+| Consulter les statistiques | Admin | `/admin` |
+| Gérer les tables | Admin, Serveur | `/admin/tables` (le seul écran admin ouvert au Serveur) |
+| Consulter les commandes | Admin, Caissier, Serveur | `/commandes` (écran par statut), `/admin/historique`, `/serveur/mes-commandes` |
+| Consulter le menu | Caissier, Serveur | `/menu` |
+| Ouvrir / Fermer la caisse | Caissier | `/caisse/session` (entité `SessionCaisse`) |
+| Encaisser une commande ⟶ Vérifier le paiement | Caissier | `/caisse/encaisser`, `PaiementService.construire()` |
+| Encaisser ⟶ Générer un ticket ⟵ Imprimer un ticket | Caissier | redirection automatique vers `/ticket/client`, bouton *Imprimer* |
+| Créer une commande ⟶ Sélectionner une table, Ajouter des produits | Serveur | `/serveur/tables` puis `/serveur/commande?table=…` |
+| Modifier / Annuler une commande | Serveur | `/serveur/commande?id=…` |
+
+## Fonctionnalités du code non dessinées
+
+Ces fonctions viennent du cahier des charges. Elles sont dans le code mais pas dans le diagramme. On peut les ajouter au diagramme, ou les présenter comme des détails des cas existants :
+
+| Fonction | Rattachement proposé |
 |---|---|
-| S'authentifier | BF‑01 → BF‑04 |
-| Consulter le plan des tables | BF‑10 |
-| Saisir une commande (+ reçu cuisine) | BF‑11, BF‑12, BF‑18, BF‑28 |
-| Modifier une commande (+ bon) | BF‑13, BF‑14 |
-| Annuler une commande | BF‑15 |
-| Changer le statut | BF‑16, BF‑17 |
-| Encaisser (+ partage, pourboire, rendu, ticket) | BF‑20 → BF‑25 |
-| Utiliser la calculatrice | BF‑26 |
-| Clôturer la journée | BF‑27 |
-| Gérer catégories / produits / tables / utilisateurs | BF‑30 → BF‑33 |
-| Gérer le stock | BF‑34, BF‑35 |
-| Consulter l'historique | BF‑36 |
-| Consulter les statistiques | BF‑37 → BF‑39 |
-| Consulter l'écran des commandes | BF‑40 |
-
-> **Mode dégradé (BF‑28)** : ce n'est pas un cas d'utilisation à part. C'est le **même** cas *Saisir une commande*, fait par le Serveur sur le PC de caisse au lieu de son téléphone. Le rapport le présente comme un **scénario alternatif** (voir l'étape 2).
+| Gérer le stock (Admin) | nouveau cas, ou détail de *Gérer les produits* |
+| Calculatrice (Caissier) | nouveau cas *Utiliser la calculatrice* |
+| Partager l'addition, pourboire, rendu de monnaie | `<<extend>>` de *Encaisser une commande* |
+| Changer le statut d'une commande (Serveur) | détail de *Modifier une commande* |
+| Reçu cuisine et bon de modification | `<<include>>` de *Créer* / *Modifier une commande* |

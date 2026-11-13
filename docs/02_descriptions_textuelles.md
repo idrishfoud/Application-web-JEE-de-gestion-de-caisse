@@ -93,7 +93,7 @@ On décrit les 4 cas les plus importants.
 | | |
 |---|---|
 | **Acteur** | Caissier |
-| **Pré‑condition** | La commande n'est ni `PAYEE` ni `ANNULEE`, et la journée n'est pas clôturée (RG‑15) |
+| **Pré‑condition** | La commande n'est ni `PAYEE` ni `ANNULEE`, et la caisse du jour est ouverte (RG‑15, RG‑16) |
 | **Post‑condition** | Paiement(s) enregistré(s). Si tout est payé : commande `PAYEE` et table libérée |
 
 **Scénario nominal**
@@ -103,7 +103,7 @@ On décrit les 4 cas les plus importants.
 4. Le caissier saisit le montant, le mode (espèces / carte), le montant reçu (espèces) et le pourboire.
 5. Le système vérifie le paiement, calcule le **rendu** = reçu − montant − pourboire (RG‑09) et l'enregistre. Le pourboire est attribué au serveur de la commande (RG‑10).
 6. Si Σ paiements ≥ total, la commande passe à `PAYEE` et la table est libérée (RG‑08).
-7. Le système propose le **ticket client**.
+7. Si la commande est soldée, le système **génère le ticket client** (include) ; le caissier peut l’imprimer (extend).
 
 **Scénarios alternatifs**
 - **A1, addition partagée** (4) Le caissier choisit « partager en *N* » : le système propose *reste / N* comme montant. Les étapes 4 à 6 se répètent pour chaque personne jusqu'au paiement complet.
@@ -112,4 +112,4 @@ On décrit les 4 cas les plus importants.
 **Scénarios d'erreur**
 - **E1** (5) Montant ≤ 0 ou supérieur au reste à payer : refus.
 - **E2** (5) Espèces : montant reçu < montant + pourboire, refus avec « Montant reçu insuffisant ».
-- **E3** Journée déjà clôturée : refus.
+- **E3** Caisse pas encore ouverte, ou déjà fermée : refus.

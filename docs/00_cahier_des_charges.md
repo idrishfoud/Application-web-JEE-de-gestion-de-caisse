@@ -23,7 +23,7 @@ Fournir une **application web** qui couvre tout le cycle d'une commande, de la p
 ## 2. Périmètre
 
 ### Inclus
-Prise de commande, modification et annulation, reçus cuisine, suivi des statuts, encaissement (multi‑paiement, pourboire), stock simple, clôture journalière, statistiques, gestion du menu et des utilisateurs.
+Prise de commande, modification et annulation, reçus cuisine, suivi des statuts, encaissement (multi‑paiement, pourboire), stock simple, ouverture et fermeture de la caisse, statistiques, gestion du menu et des utilisateurs.
 
 ### Hors périmètre
 - Paiement en ligne / connexion réelle à un terminal bancaire (on **enregistre** seulement qu'un paiement a été fait par carte)
@@ -37,7 +37,7 @@ Prise de commande, modification et annulation, reçus cuisine, suivi des statuts
 | Acteur | Type | Description |
 |---|---|---|
 | **Administrateur** | principal | gère la configuration (menu, tables, utilisateurs, stock) et consulte les statistiques |
-| **Caissier** | principal | encaisse les commandes et clôture la caisse |
+| **Caissier** | principal | ouvre et ferme la caisse, encaisse les commandes |
 | **Serveur** | principal | saisit, modifie et suit les commandes |
 | Chef (cuisine) | hors système | reçoit les reçus imprimés |
 | Client | hors système | commande et paie, sans jamais utiliser l'application |
@@ -79,7 +79,8 @@ Chaque besoin a un identifiant (`BF‑xx`), qu'on réutilisera dans les cas d'ut
 | BF‑24 | Enregistrer un pourboire |
 | BF‑25 | Imprimer le ticket client |
 | BF‑26 | Utiliser une calculatrice intégrée |
-| BF‑27 | Faire la **clôture du jour** : total des ventes, total par mode de paiement, pourboires, nombre de commandes |
+| BF‑27 | **Ouvrir la caisse** le matin avec un fond de caisse, et la **fermer** le soir : total des ventes, total par mode de paiement, espèces attendues, pourboires, nombre de commandes |
+| BF‑29 | Consulter le **menu** (produits, prix, disponibilité) : caissier et serveur |
 | BF‑28 | Saisir une commande à la place d'un serveur (**mode dégradé**), avec le compte du serveur |
 
 ### 4.4 Espace Admin
@@ -87,7 +88,7 @@ Chaque besoin a un identifiant (`BF‑xx`), qu'on réutilisera dans les cas d'ut
 |---|---|
 | BF‑30 | CRUD des **catégories** |
 | BF‑31 | CRUD des **produits** (nom, prix, catégorie, disponible oui/non) |
-| BF‑32 | CRUD des **tables** (numéro, capacité) |
+| BF‑32 | CRUD des **tables** (numéro, capacité) : admin et serveur |
 | BF‑33 | CRUD des **utilisateurs** (nom, identifiant, rôle, actif) |
 | BF‑34 | Gérer le **stock** : quantité, seuil d'alerte, réapprovisionnement |
 | BF‑35 | Voir les alertes de stock bas |
@@ -117,9 +118,10 @@ Chaque besoin a un identifiant (`BF‑xx`), qu'on réutilisera dans les cas d'ut
 | RG‑10 | Le pourboire est attribué au **serveur** de la commande |
 | RG‑11 | Le stock d'un produit suivi diminue quand la commande (ou un ajout) est enregistrée, et remonte si une ligne est retirée ou si la commande est annulée |
 | RG‑12 | Un produit indisponible ou en rupture ne peut pas être commandé |
-| RG‑13 | Seul l'admin modifie le menu, les prix, les tables et les utilisateurs |
+| RG‑13 | Seul l’admin modifie le menu, les prix et les utilisateurs. Les tables sont gérées par l’admin et le serveur |
 | RG‑14 | Un utilisateur désactivé ne peut plus se connecter. On ne supprime jamais un utilisateur qui a des commandes |
-| RG‑15 | Une clôture concerne une journée. Une journée clôturée ne peut plus recevoir de paiements |
+| RG‑15 | Une session de caisse par jour. Une caisse fermée ne peut plus recevoir de paiements ni être rouverte. On ne peut fermer que s’il ne reste aucune commande ouverte |
+| RG‑16 | Aucun paiement tant que la caisse du jour n’est pas ouverte |
 
 ## 6. Besoins non fonctionnels
 
@@ -154,4 +156,4 @@ Chaque besoin a un identifiant (`BF‑xx`), qu'on réutilisera dans les cas d'ut
 | Bon de modification | ticket imprimé qui ne montre que les changements apportés à une commande |
 | Addition partagée | paiement d'une commande en plusieurs fois (plusieurs clients ou modes de paiement) |
 | Mode dégradé | saisie au PC de caisse quand l'appareil du serveur ne fonctionne pas |
-| Clôture | bilan de fin de journée qui fige les totaux |
+| Session de caisse | période entre l’ouverture (avec le fond de caisse) et la fermeture de la caisse ; la fermeture fige le bilan du jour |

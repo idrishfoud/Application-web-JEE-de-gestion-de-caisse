@@ -88,27 +88,28 @@ public class DonneesInitiales {
             boolean weekEnd = jour.getDayOfWeek().getValue() >= 6;
             int nb = (weekEnd ? 28 : 16) + hasard.nextInt(10);
 
-            ClotureCaisse cloture = new ClotureCaisse();
-            cloture.setJour(jour);
-            cloture.setCaissier(caissier);
+            SessionCaisse journee = new SessionCaisse(jour, caissier, BigDecimal.valueOf(500));
+            journee.setDateOuverture(jour.atTime(7, 45));
             for (int i = 0; i < nb; i++) {
                 LocalDateTime heure = jour.atTime(8 + hasard.nextInt(15), hasard.nextInt(60));
                 Commande c = commandeAleatoire(tables, menu, serveurs, heure);
                 if (hasard.nextInt(100) < 6) {
                     annuler(c, heure.plusMinutes(10));
-                    cloture.setNbAnnulations(cloture.getNbAnnulations() + 1);
+                    journee.setNbAnnulations(journee.getNbAnnulations() + 1);
                 } else {
                     payer(c, caissier, heure.plusMinutes(30 + hasard.nextInt(60)));
-                    cloture.setNbCommandes(cloture.getNbCommandes() + 1);
+                    journee.setNbCommandes(journee.getNbCommandes() + 1);
                     for (Paiement p : c.getPaiements()) {
-                        if (p.getMode() == ModePaiement.ESPECES) cloture.setTotalEspeces(cloture.getTotalEspeces().add(p.getMontant()));
-                        else cloture.setTotalCarte(cloture.getTotalCarte().add(p.getMontant()));
-                        cloture.setTotalPourboires(cloture.getTotalPourboires().add(p.getPourboire()));
+                        if (p.getMode() == ModePaiement.ESPECES) journee.setTotalEspeces(journee.getTotalEspeces().add(p.getMontant()));
+                        else journee.setTotalCarte(journee.getTotalCarte().add(p.getMontant()));
+                        journee.setTotalPourboires(journee.getTotalPourboires().add(p.getPourboire()));
                     }
                 }
                 session().persist(c);
             }
-            session().persist(cloture);
+            journee.setFermeePar(caissier);
+            journee.setDateFermeture(jour.atTime(23, 45));
+            session().persist(journee);
         }
     }
 
@@ -117,6 +118,10 @@ public class DonneesInitiales {
     private void genererJourneeEnCours(List<TableRestaurant> tables, List<Produit> menu,
                                        List<Utilisateur> serveurs, Utilisateur caissier) {
         LocalDateTime maintenant = LocalDateTime.now();
+        // La caisse du jour est ouverte : on peut encaisser tout de suite
+        SessionCaisse caisseDuJour = new SessionCaisse(LocalDate.now(), caissier, BigDecimal.valueOf(500));
+        caisseDuJour.setDateOuverture(maintenant.minusHours(2));
+        session().persist(caisseDuJour);
         int[] tablesPayees = {2, 9, 15};
         for (int n : tablesPayees) {
             Commande c = commandeAleatoire(List.of(tables.get(n - 1)), menu, serveurs, maintenant.minusMinutes(90 + n));

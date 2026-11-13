@@ -15,14 +15,17 @@
     <nav>
         <c:choose>
             <c:when test="${moi.role == 'SERVEUR'}">
-                <a href="${ctx}/serveur/tables">Tables</a>
+                <a href="${ctx}/serveur/tables">Prendre une commande</a>
                 <a href="${ctx}/serveur/mes-commandes">Mes commandes</a>
                 <a href="${ctx}/commandes">Écran</a>
+                <a href="${ctx}/menu">Menu</a>
+                <a href="${ctx}/admin/tables">Gérer les tables</a>
             </c:when>
             <c:when test="${moi.role == 'CAISSIER'}">
                 <a href="${ctx}/caisse">Caisse</a>
                 <a href="${ctx}/commandes">Écran</a>
-                <a href="${ctx}/caisse/cloture">Clôture</a>
+                <a href="${ctx}/menu">Menu</a>
+                <a href="${ctx}/caisse/session">Ouvrir / Fermer la caisse</a>
             </c:when>
             <c:when test="${moi.role == 'ADMIN'}">
                 <a href="${ctx}/admin">Statistiques</a>
@@ -33,6 +36,7 @@
                 <a href="${ctx}/admin/tables">Tables</a>
                 <a href="${ctx}/admin/utilisateurs">Utilisateurs</a>
                 <a href="${ctx}/commandes">Écran</a>
+                <a href="${ctx}/menu">Menu</a>
                 <a href="${ctx}/caisse">Caisse</a>
                 <a href="${ctx}/serveur/tables">Service</a>
             </c:when>

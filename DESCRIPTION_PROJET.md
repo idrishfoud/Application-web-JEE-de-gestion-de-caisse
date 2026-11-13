@@ -32,7 +32,7 @@ Aujourd'hui, le serveur prend la commande à la table et la retient ou la note s
 | Acteur | Rôle |
 |---|---|
 | **Administrateur** | gère le menu (catégories, produits, prix), les tables, les utilisateurs, le stock ; consulte les statistiques |
-| **Caissier** | encaisse (espèces, carte, addition partagée), rend la monnaie, enregistre le pourboire, utilise la calculatrice, fait la clôture du jour |
+| **Caissier** | encaisse (espèces, carte, addition partagée), rend la monnaie, enregistre le pourboire, utilise la calculatrice, ouvre et ferme la caisse |
 | **Serveur** | saisit les commandes (depuis son téléphone ou depuis la caisse), les modifie, imprime le reçu cuisine, suit leurs statuts |
 | **Chef (cuisine)** | acteur **hors système** : il reçoit le reçu papier et appelle le serveur à voix haute |
 | **Client** | acteur **hors système** : il commande auprès du serveur et paie au caissier |
@@ -47,7 +47,7 @@ Aujourd'hui, le serveur prend la commande à la table et la retient ou la note s
 4. Le chef prépare la commande et appelle le serveur, qui sert la table.
 5. **Modification** (erreur de saisie, oubli, changement du client) : possible **même en préparation**. Le système garde l'historique et imprime un **bon de modification** qui ne montre que la différence (`+1 Café`, `−1 Thé`).
 6. Le client paie au caissier, en une ou plusieurs fois, en espèces ou par carte, avec ou sans pourboire.
-7. En fin de journée, le caissier fait le **bilan / clôture**. L'admin consulte les statistiques.
+7. Le caissier **ouvre la caisse** le matin (fond de caisse) et la **ferme** le soir, ce qui fige le bilan du jour. L'admin consulte les statistiques.
 
 ## 5. Fonctionnalités
 
@@ -70,7 +70,7 @@ Aujourd'hui, le serveur prend la commande à la table et la retient ou la note s
 - Pourboire (lié au serveur)
 - Calculatrice intégrée
 - Ticket client
-- Bilan / clôture du jour (total, par mode de paiement, pourboires)
+- Ouvrir / fermer la caisse : fond de caisse, bilan du jour (total, par mode de paiement, espèces attendues, pourboires)
 
 ### 5.4 Espace Admin
 - CRUD : catégories, produits, tables, utilisateurs
@@ -121,7 +121,7 @@ Navigateur (PC caisse / téléphone serveur)
 
 ### Entités principales (première version)
 
-`Utilisateur` (rôle) · `TableRestaurant` · `Categorie` · `Produit` · `Commande` · `LigneCommande` · `ModificationCommande` · `Paiement` · `MouvementStock` · `ClotureCaisse`
+`Utilisateur` (rôle) · `TableRestaurant` · `Categorie` · `Produit` · `Commande` · `LigneCommande` · `ModificationCommande` · `Paiement` · `MouvementStock` · `SessionCaisse`
 
 Relations principales : Categorie 1─* Produit · TableRestaurant 1─* Commande · Utilisateur(serveur) 1─* Commande · Commande 1─* LigneCommande · Produit 1─* LigneCommande · Commande 1─* Paiement · Commande 1─* ModificationCommande.
 
@@ -155,7 +155,7 @@ Relations principales : Categorie 1─* Produit · TableRestaurant 1─* Command
 | 14 | Écran des commandes | statuts, rafraîchissement automatique |
 | 15 | Caissier : encaissement | paiements multiples, rendu de monnaie, pourboire, calculatrice, ticket |
 | 16 | Stock | décrémentation, alertes, mouvements |
-| 17 | Bilan du jour | clôture de caisse |
+| 17 | Ouvrir / Fermer la caisse | session de caisse, bilan du jour |
 | 18 | Statistiques admin | requêtes HQL, tableaux et graphiques |
 
 ### Phase 4 : Finition et livraison

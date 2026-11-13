@@ -33,6 +33,6 @@
         <mapping class="ma.ensa.caisse.model.ModificationCommande"/>
         <mapping class="ma.ensa.caisse.model.Paiement"/>
         <mapping class="ma.ensa.caisse.model.MouvementStock"/>
-        <mapping class="ma.ensa.caisse.model.ClotureCaisse"/>
+        <mapping class="ma.ensa.caisse.model.SessionCaisse"/>
     </session-factory>
 </hibernate-configuration>

@@ -1,8 +1,8 @@
 package ma.ensa.caisse.service;
 
-import ma.ensa.caisse.dao.ClotureDao;
 import ma.ensa.caisse.dao.CommandeDao;
 import ma.ensa.caisse.dao.PaiementDao;
+import ma.ensa.caisse.dao.SessionCaisseDao;
 import ma.ensa.caisse.model.*;
 import ma.ensa.caisse.util.MetierException;
 
@@ -14,12 +14,16 @@ public class PaiementService {
 
     private final CommandeDao commandeDao = new CommandeDao();
     private final PaiementDao paiementDao = new PaiementDao();
-    private final ClotureDao clotureDao = new ClotureDao();
+    private final SessionCaisseDao sessionDao = new SessionCaisseDao();
 
     public Paiement payer(Long commandeId, Utilisateur caissier, ModePaiement mode,
                           BigDecimal montant, BigDecimal montantRecu, BigDecimal pourboire) {
-        if (clotureDao.journeeCloturee(LocalDate.now())) {
-            throw new MetierException("La journée est clôturée : aucun paiement possible."); // RG-15
+        SessionCaisse caisse = sessionDao.duJour(LocalDate.now());
+        if (caisse == null) {
+            throw new MetierException("La caisse n'est pas ouverte : ouvrez-la avant d'encaisser."); // RG-16
+        }
+        if (!caisse.isOuverte()) {
+            throw new MetierException("La caisse est fermée : aucun paiement possible aujourd'hui."); // RG-15
         }
         Commande commande = commandeDao.trouver(commandeId);
         if (commande == null) throw new MetierException("Commande introuvable.");

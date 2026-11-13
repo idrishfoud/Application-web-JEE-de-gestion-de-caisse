@@ -8,10 +8,10 @@ Application web **JEE** (Servlets + JSP + Hibernate + MySQL) pour gérer les com
 
 | Espace | Fonctions |
 |---|---|
-| **Serveur** (téléphone ou PC) | plan des tables, saisie de commande, modification même en préparation, annulation motivée, statuts, reçu cuisine et bon de modification imprimables |
-| **Caissier** | commandes à encaisser, espèces / carte, **addition partagée**, rendu de monnaie, pourboire, calculatrice, ticket client, bilan et **clôture du jour** |
+| **Serveur** (téléphone ou PC) | plan des tables, gestion des tables, saisie de commande, modification même en préparation, annulation motivée, statuts, reçu cuisine et bon de modification imprimables |
+| **Caissier** | commandes à encaisser, espèces / carte, **addition partagée**, rendu de monnaie, pourboire, calculatrice, ticket client, **ouverture / fermeture de la caisse** (fond de caisse, bilan du jour) |
 | **Admin** | CRUD catégories / produits / tables / utilisateurs, stock (réappro, inventaire, alertes), historique, statistiques (jour / semaine / mois, top produits, catégories, pourboires, modifications) |
-| **Tous** | authentification, écran des commandes par statut (rafraîchi automatiquement) |
+| **Tous** | authentification, écran des commandes par statut (rafraîchi automatiquement), menu en lecture seule |
 
 ## Prérequis
 
@@ -66,7 +66,7 @@ docs/                                            Conception UML et rapport
 ```bash
 mvn test
 ```
-21 tests unitaires : calcul des totaux, différences de modification, stock, rendu de monnaie, diagramme d'états, contrôle d'accès.
+23 tests unitaires : calcul des totaux, différences de modification, stock, rendu de monnaie, diagramme d'états, contrôle d'accès.
 
 ## Documentation
 
