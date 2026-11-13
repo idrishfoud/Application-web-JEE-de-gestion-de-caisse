@@ -1,0 +1,84 @@
+# Gestion de caisse : café / restaurant
+
+Application web **JEE** (Servlets + JSP + Hibernate + PostgreSQL) pour gérer les commandes, la cuisine, l'encaissement et les statistiques d'un café / restaurant d'environ 40 tables.
+
+> Projet noté, module J2EE (Architecture JEE 1), ENSA Agadir.
+
+## Fonctionnalités
+
+| Espace | Fonctions |
+|---|---|
+| **Serveur** (téléphone ou PC) | plan des tables, saisie de commande, modification même en préparation, annulation motivée, statuts, reçu cuisine et bon de modification imprimables |
+| **Caissier** | commandes à encaisser, espèces / carte, **addition partagée**, rendu de monnaie, pourboire, calculatrice, ticket client, bilan et **clôture du jour** |
+| **Admin** | CRUD catégories / produits / tables / utilisateurs, stock (réappro, inventaire, alertes), historique, statistiques (jour / semaine / mois, top produits, catégories, pourboires, modifications) |
+| **Tous** | authentification, écran des commandes par statut (rafraîchi automatiquement) |
+
+## Prérequis
+
+- JDK 17 ou plus
+- Maven 3.9 ou plus
+- Apache Tomcat **10.1** (Jakarta EE 10)
+- PostgreSQL 14 ou plus
+
+## Installation
+
+1. **Créer la base** (les tables sont créées automatiquement par Hibernate au premier démarrage) :
+   ```sql
+   CREATE DATABASE gestion_caisse;
+   ```
+2. **Configurer la connexion**, au choix :
+   - modifier `src/main/resources/hibernate.cfg.xml` (utilisateur / mot de passe) ;
+   - **ou**, sans toucher au code, définir les variables d'environnement `DB_URL`, `DB_USER`, `DB_PASSWORD` avant de lancer Tomcat.
+3. **Construire** :
+   ```bash
+   mvn package
+   ```
+4. **Déployer** `target/caisse.war` dans le dossier `webapps/` de Tomcat, puis démarrer Tomcat.
+5. Ouvrir **http://localhost:8080/caisse**
+
+Au premier démarrage, l'application crée un jeu de données de démonstration : 40 tables, un menu de 23 produits et **60 jours d'historique**, pour que les statistiques soient parlantes.
+
+### Comptes de démonstration
+
+| Rôle | Identifiant | Mot de passe |
+|---|---|---|
+| Administrateur | `admin` | `admin123` |
+| Caissier | `caissier` | `caisse123` |
+| Serveurs | `youssef`, `karim`, `salma` | `serveur123` |
+
+> ⚠️ À changer avant toute utilisation réelle (page *Utilisateurs* de l'admin).
+
+### Utiliser l'application depuis un téléphone
+Le PC qui fait tourner Tomcat et le téléphone du serveur doivent être sur le **même Wi‑Fi**. Sur le téléphone, ouvrir `http://<adresse-IP-du-PC>:8080/caisse` (adresse IP donnée par `ipconfig`).
+
+## Architecture
+
+```
+src/main/java/ma/ensa/caisse/
+├── model/     Entités Hibernate (@Entity) + énumérations       → M
+├── dao/       Accès aux données (HQL), GenericDao<T>            → M
+├── service/   Règles métier (RG-xx du cahier des charges)       → M
+├── web/       Servlets (contrôleurs) + filtres                  → C
+└── util/      HibernateUtil, données initiales, formats
+src/main/webapp/WEB-INF/jsp/                     Vues JSP + JSTL → V
+docs/                                            Conception UML et rapport
+```
+
+## Tests
+
+```bash
+mvn test
+```
+21 tests unitaires : calcul des totaux, différences de modification, stock, rendu de monnaie, diagramme d'états, contrôle d'accès.
+
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| [docs/00_cahier_des_charges.md](docs/00_cahier_des_charges.md) | besoins, règles de gestion |
+| [docs/01_cas_utilisation.md](docs/01_cas_utilisation.md) | diagramme de cas d'utilisation |
+| [docs/02_descriptions_textuelles.md](docs/02_descriptions_textuelles.md) | scénarios détaillés |
+| [docs/03_sequences.md](docs/03_sequences.md) | diagrammes de séquence |
+| [docs/04_etats_commande.md](docs/04_etats_commande.md) | cycle de vie d'une commande |
+| [docs/05_classes.md](docs/05_classes.md) | diagramme de classes et mapping Hibernate |
+| [docs/RAPPORT.md](docs/RAPPORT.md) | rapport du projet |
