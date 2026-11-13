@@ -27,6 +27,15 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 
+    <!-- Tous les fichiers JSP et fragments .jspf sont en UTF-8 (sinon : "GÃ©rer" au lieu de "Gérer") -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <url-pattern>*.jspf</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+        </jsp-property-group>
+    </jsp-config>
+
     <session-config>
         <session-timeout>480</session-timeout> <!-- 8 h : une journée de service -->
         <cookie-config>

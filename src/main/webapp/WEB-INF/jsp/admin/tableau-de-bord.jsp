@@ -18,8 +18,8 @@
             <div>
                 <c:choose>
                     <c:when test="${empty cmp.variation}"><span class="aide">pas de référence</span></c:when>
-                    <c:when test="${cmp.variation >= 0}"><span class="hausse">▲ +${cmp.variation} %</span></c:when>
-                    <c:otherwise><span class="baisse">▼ ${cmp.variation} %</span></c:otherwise>
+                    <c:when test="${cmp.variation >= 0}"><span class="hausse">▲ +<fmt:formatNumber value="${cmp.variation}" pattern="#,##0.0"/> %</span></c:when>
+                    <c:otherwise><span class="baisse">▼ <fmt:formatNumber value="${cmp.variation}" pattern="#,##0.0"/> %</span></c:otherwise>
                 </c:choose>
                 <span class="aide">vs ${cmp.periode == 'Jour' ? 'hier' : (cmp.periode == 'Semaine' ? 'semaine dernière' : 'mois dernier')}
                     (<fmt:formatNumber value="${cmp.precedent}" pattern="#,##0"/> DH)</span>
