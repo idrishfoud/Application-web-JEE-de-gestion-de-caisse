@@ -1,0 +1,219 @@
+% =====================================================================
+%  Rapport d'avancement -- Gestion de caisse (JEE)
+%  Compiler avec pdfLaTeX (ou XeLaTeX), par exemple sur Overleaf.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{vert}{HTML}{1F6F5C}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parskip}{4pt}
+
+\newcommand{\fait}{\textcolor{vert}{\textbf{terminé}}}
+\newcommand{\etatEnCours}{\textcolor{orange!85!black}{\textbf{en cours}}}
+\newcommand{\afaire}{\textcolor{red!70!black}{\textbf{à faire}}}
+
+\title{\textbf{Rapport d'avancement}\\[4pt]
+       \large Application web de gestion de caisse pour café / restaurant (JEE)}
+\author{Module J2EE -- Architecture JEE 1\\
+        ENSA Agadir, Université Ibn Zohr\\[6pt]
+        Binôme : \textit{Nom Prénom 1} \quad et \quad \textit{Nom Prénom 2}}
+\date{13 novembre 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{
+\textbf{En résumé.} À mi-parcours, la conception est terminée et l'application
+fonctionne de bout en bout. Il reste les tests manuels, la publication sur GitHub
+et le rapport final.}}
+
+% ---------------------------------------------------------------------
+\section{Présentation du projet}
+
+\paragraph{Contexte.} Un café / restaurant d'environ 40 tables prend aujourd'hui
+ses commandes de mémoire ou sur papier. Résultat : des commandes oubliées, des
+modifications qui n'arrivent pas en cuisine, des erreurs de rendu de monnaie, et
+aucune vision des ventes ni du stock.
+
+\paragraph{Objectif.} Une application web qui suit une commande du début à la
+fin : prise à table sur le téléphone du serveur, reçu imprimé pour la cuisine,
+modifications tracées, encaissement (y compris l'addition partagée), puis bilan
+et statistiques pour l'administrateur.
+
+\paragraph{Acteurs.} Trois espaces : \textbf{Serveur}, \textbf{Caissier} et
+\textbf{Administrateur}, plus un écran commun qui affiche les commandes et leurs
+statuts. Le chef et le client sont hors système : ils n'utilisent pas
+l'application.
+
+\paragraph{Technologies imposées par le sujet.} Servlets + JSP en architecture
+MVC, Hibernate (tables générées automatiquement, relations \texttt{@OneToMany} /
+\texttt{@ManyToOne}), base relationnelle MySQL, modélisation UML, Git / GitHub.
+
+% ---------------------------------------------------------------------
+\section{Travail réalisé}
+
+\subsection{Analyse}
+Le cahier des charges fixe 3 acteurs, 34 besoins fonctionnels numérotés
+(BF-01 à BF-40) et 16 règles de gestion (RG-01 à RG-16).
+
+\subsection{Conception UML}
+\begin{itemize}
+  \item Diagramme de cas d'utilisation, avec héritage d'acteurs
+        (\emph{Personnel} $\rightarrow$ Admin, Caissier, Serveur),
+        relations \texttt{include} et \texttt{extend} ;
+  \item descriptions textuelles de 4 cas clés : s'authentifier, créer,
+        modifier et encaisser une commande ;
+  \item 4 diagrammes de séquence à travers les couches MVC ;
+  \item diagramme d'états de la commande : Saisie, En préparation, Prête,
+        Servie, Payée, Annulée ;
+  \item diagramme de classes : 10 entités et leur mapping Hibernate.
+\end{itemize}
+
+\subsection{Mise en place technique}
+Projet Maven déployé sur Tomcat 10.1. Hibernate crée automatiquement les 10
+tables MySQL au démarrage. Un jeu de données de démonstration est généré :
+40 tables, 23 produits et 60 jours d'historique. Le dépôt Git local compte
+8 commits organisés.
+
+\subsection{Fonctionnalités implémentées}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{Espace} & \textbf{Fonctionnalités} \\
+\midrule
+Tous     & connexion par rôle (mots de passe hashés en BCrypt), écran des
+           commandes par statut rafraîchi toutes les 20 s \\
+Serveur  & plan et gestion des tables, consultation du menu, saisie sur
+           téléphone, modification même en préparation, annulation avec
+           motif, reçu cuisine et bon de modification au format ticket 80 mm \\
+Caissier & ouverture et fermeture de la caisse avec fond de caisse,
+           encaissement en espèces ou par carte, addition partagée, rendu de
+           monnaie, pourboire, calculatrice, ticket client \\
+Admin    & CRUD des catégories, produits, tables et utilisateurs ; stock avec
+           alertes ; historique ; statistiques jour / semaine / mois \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Le point le plus original est la \textbf{modification d'une commande déjà en
+cuisine}. Chaque modification crée une nouvelle version de la commande, et le
+bon imprimé pour le chef ne montre que les différences, par exemple
+\og -1 Café noir, +2 Msemen \fg.
+
+% ---------------------------------------------------------------------
+\section{Choix techniques et difficultés}
+
+L'architecture suit le modèle MVC en couches : Servlets (contrôleurs), Services
+(règles de gestion), DAO (requêtes HQL), entités Hibernate, et vues JSP + JSTL
+sans logique métier. L'application du serveur est la même application web
+ouverte sur son téléphone en Wi-Fi : un seul code et une seule base. Si le
+téléphone tombe en panne, le serveur saisit la commande sur le PC de caisse avec
+son propre compte.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L L@{}}
+\toprule
+\textbf{Difficulté} & \textbf{Solution retenue} \\
+\midrule
+Modifier une commande déjà en cuisine sans perdre l'information pour le chef
+  & versionnement des modifications et bon qui n'imprime que les différences \\
+\texttt{LazyInitializationException} dans les JSP
+  & patron \og session par requête \fg{} : un filtre ouvre et valide la
+    transaction Hibernate pour chaque requête \\
+Ne jamais enregistrer une commande à moitié
+  & toutes les vérifications avant toute modification, rollback en cas
+    d'erreur \\
+Erreurs d'arrondi sur les montants
+  & \texttt{BigDecimal} partout, jamais \texttt{double} \\
+Historique faussé si un prix change
+  & prix copié dans chaque ligne de commande (RG-06) \\
+Ordre d'exécution des filtres
+  & filtres déclarés dans \texttt{web.xml} plutôt que par annotations \\
+Accents mal affichés dans les fragments JSP inclus
+  & encodage UTF-8 déclaré pour tous les \texttt{.jsp} et \texttt{.jspf} \\
+Choix de la base de données
+  & passage de PostgreSQL à MySQL (inclus dans XAMPP) ; la base est créée
+    automatiquement au premier démarrage \\
+Cohérence entre le diagramme de cas d'utilisation et le code
+  & code aligné sur le diagramme : ouverture / fermeture de la caisse,
+    gestion des tables par le serveur, page menu, ticket généré après
+    l'encaissement \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Sécurité.} Mots de passe hashés en BCrypt, contrôle du rôle sur
+chaque URL, JSP placées dans \texttt{WEB-INF}, requêtes paramétrées, saisies
+échappées avec \texttt{c:out}.
+
+% ---------------------------------------------------------------------
+\section{Tests et état d'avancement}
+
+\textbf{23 tests unitaires JUnit 5 passent} : totaux, différences de
+modification, stock, rendu de monnaie, transitions d'états, ouverture et
+fermeture de la caisse, contrôle d'accès par rôle.
+
+Un parcours complet a aussi été testé dans le navigateur. Une commande de
+62 DH est saisie, puis modifiée pendant la préparation. Elle est ensuite payée
+en deux fois : 31 DH en espèces (50 DH reçus, 5 DH de pourboire, 14 DH rendus)
+et 31 DH par carte. Le stock et le statut \og Payée \fg{} sont bien mis à jour,
+et un paiement supérieur au reste est refusé. Les refus liés à la caisse ont
+aussi été vérifiés : pas de paiement avant l'ouverture, pas de fermeture avec
+une commande encore ouverte.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Étape} & \textbf{État} \\
+\midrule
+Cahier des charges                         & \fait \\
+Conception UML (5 diagrammes)              & \fait \\
+Mise en place Maven, Hibernate, MySQL      & \fait \\
+Authentification et rôles                  & \fait \\
+CRUD admin et stock                        & \fait \\
+Saisie, modification et tickets            & \fait \\
+Encaissement, ouverture et fermeture de la caisse & \fait \\
+Statistiques                               & \fait \\
+Tests unitaires                            & \fait \\
+Tests manuels de tous les scénarios        & \etatEnCours \\
+Publication GitHub et répartition du binôme & \afaire \\
+Rapport final et soutenance                & \etatEnCours \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Travail restant}
+
+Il reste surtout de la vérification et de la documentation, pas de nouvelle
+fonctionnalité.
+\begin{enumerate}
+  \item Tester à la main tous les scénarios des descriptions textuelles, y
+        compris les cas d'erreur, sur PC et sur téléphone.
+  \item Publier le dépôt sur GitHub, inviter le binôme et travailler par
+        branches et \emph{pull requests}.
+  \item Exporter les diagrammes UML en images et ajouter des captures d'écran
+        au rapport.
+  \item Finaliser le rapport : difficultés, limites, perspectives.
+  \item Préparer la démonstration de la soutenance.
+\end{enumerate}
+
+\paragraph{Limites connues.} Le paiement par carte est enregistré mais pas
+traité (pas de terminal bancaire). Une commande déjà partiellement payée ne peut
+pas être annulée. L'écran des commandes se rafraîchit toutes les 20 s au lieu
+d'être instantané.
+
+\end{document}

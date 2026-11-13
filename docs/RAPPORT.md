@@ -33,8 +33,8 @@ Conformément au sujet, l'application utilise **Servlets + JSP** selon le modèl
 Le cahier des charges complet se trouve dans `docs/00_cahier_des_charges.md`. En résumé :
 
 - **3 acteurs** : Serveur, Caissier, Administrateur. Le chef et le client sont hors système, car ils n'utilisent pas l'application.
-- **37 besoins fonctionnels** numérotés `BF‑xx`.
-- **15 règles de gestion** `RG‑xx`, dont les plus structurantes :
+- **34 besoins fonctionnels** numérotés `BF‑xx`.
+- **16 règles de gestion** `RG‑xx`, dont les plus structurantes :
   - RG‑03 : une seule commande ouverte par table ;
   - RG‑04 / RG‑05 : modification possible tant que la commande n'est pas payée, et toujours tracée ;
   - RG‑06 : le prix est copié dans la ligne de commande ;
