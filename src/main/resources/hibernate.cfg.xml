@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+    <session-factory>
+        <!-- Connexion PostgreSQL.
+             Les valeurs peuvent être remplacées sans toucher au code par les
+             variables d'environnement DB_URL, DB_USER, DB_PASSWORD (voir HibernateUtil). -->
+        <property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
+        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/gestion_caisse</property>
+        <property name="hibernate.connection.username">postgres</property>
+        <property name="hibernate.connection.password">postgres</property>
+        <property name="hibernate.connection.pool_size">10</property>
+
+        <!-- Création / mise à jour AUTOMATIQUE des tables à partir des entités (exigence du sujet) -->
+        <property name="hibernate.hbm2ddl.auto">update</property>
+
+        <!-- Une session Hibernate par requête HTTP, liée au thread (voir TransactionFilter) -->
+        <property name="hibernate.current_session_context_class">thread</property>
+
+        <property name="hibernate.show_sql">false</property>
+        <property name="hibernate.format_sql">true</property>
+
+        <!-- Entités -->
+        <mapping class="ma.ensa.caisse.model.Utilisateur"/>
+        <mapping class="ma.ensa.caisse.model.TableRestaurant"/>
+        <mapping class="ma.ensa.caisse.model.Categorie"/>
+        <mapping class="ma.ensa.caisse.model.Produit"/>
+        <mapping class="ma.ensa.caisse.model.Commande"/>
+        <mapping class="ma.ensa.caisse.model.LigneCommande"/>
+        <mapping class="ma.ensa.caisse.model.ModificationCommande"/>
+        <mapping class="ma.ensa.caisse.model.Paiement"/>
+        <mapping class="ma.ensa.caisse.model.MouvementStock"/>
+        <mapping class="ma.ensa.caisse.model.ClotureCaisse"/>
+    </session-factory>
+</hibernate-configuration>
