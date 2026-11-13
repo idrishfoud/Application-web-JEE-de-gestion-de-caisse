@@ -1,0 +1,32 @@
+<%-- Mise en page commune des tickets 80 mm (imprimante thermique). La page définit ${titre}. --%>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${titre}</title>
+    <style>
+        @page { size: 80mm auto; margin: 3mm; }
+        body { font-family: "Courier New", monospace; font-size: 13px; margin: 0; background: #e9e7e1; }
+        .ticket { width: 74mm; margin: 1rem auto; background: #fff; padding: 4mm; }
+        .centre { text-align: center; }
+        .gros { font-size: 18px; font-weight: bold; }
+        hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 1px 0; vertical-align: top; }
+        td.n { text-align: right; white-space: nowrap; }
+        .boutons { text-align: center; margin: 1rem; font-family: system-ui, sans-serif; }
+        .boutons a, .boutons button { display: inline-block; margin: .25rem; padding: .6rem 1rem; border-radius: 8px; border: 0;
+            background: #1f6f5c; color: #fff; text-decoration: none; font: inherit; cursor: pointer; }
+        .boutons .sec { background: #fff; color: #1f6f5c; border: 1px solid #1f6f5c; }
+        .flash { max-width: 74mm; margin: 1rem auto 0; padding: .5rem; background: #e3f4ec; font-family: system-ui, sans-serif; font-size: 14px; }
+        @media print { body { background: #fff; } .ticket { margin: 0; width: auto; padding: 0; } .boutons, .flash { display: none; } }
+    </style>
+</head>
+<body>
+<c:if test="${not empty sessionScope.flashSucces}">
+    <p class="flash"><c:out value="${sessionScope.flashSucces}"/></p>
+    <c:remove var="flashSucces" scope="session"/>
+</c:if>
+<div class="ticket">
+    <div class="centre gros">CAFÉ RESTAURANT</div>

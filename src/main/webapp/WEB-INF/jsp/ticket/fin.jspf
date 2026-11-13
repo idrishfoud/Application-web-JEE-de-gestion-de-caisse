@@ -1,0 +1,13 @@
+    <hr>
+    <div class="centre">Imprimé le ${maintenant}</div>
+</div>
+<div class="boutons">
+    <button onclick="window.print()">🖨 Imprimer</button>
+    <c:choose>
+        <c:when test="${sessionScope.utilisateur.role == 'CAISSIER'}"><a class="sec" href="${ctx}/caisse">Retour à la caisse</a></c:when>
+        <c:otherwise><a class="sec" href="${ctx}/serveur/tables">Retour aux tables</a></c:otherwise>
+    </c:choose>
+    <c:if test="${not empty commande}"><a class="sec" href="${ctx}/commandes/detail?id=${commande.id}">Détail</a></c:if>
+</div>
+</body>
+</html>

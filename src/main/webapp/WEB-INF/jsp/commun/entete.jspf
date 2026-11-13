@@ -1,0 +1,56 @@
+<%-- En-tête commun (include statique). La page inclut d'abord taglibs.jspf puis définit ${titre}. --%>
+<c:set var="moi" value="${sessionScope.utilisateur}"/>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${titre} · Caisse</title>
+    <link rel="stylesheet" href="${ctx}/css/style.css">
+    <c:if test="${not empty rafraichir}"><meta http-equiv="refresh" content="${rafraichir}"></c:if>
+</head>
+<body>
+<header class="barre">
+    <a class="logo" href="${ctx}/">☕ Caisse</a>
+    <nav>
+        <c:choose>
+            <c:when test="${moi.role == 'SERVEUR'}">
+                <a href="${ctx}/serveur/tables">Tables</a>
+                <a href="${ctx}/serveur/mes-commandes">Mes commandes</a>
+                <a href="${ctx}/commandes">Écran</a>
+            </c:when>
+            <c:when test="${moi.role == 'CAISSIER'}">
+                <a href="${ctx}/caisse">Caisse</a>
+                <a href="${ctx}/commandes">Écran</a>
+                <a href="${ctx}/caisse/cloture">Clôture</a>
+            </c:when>
+            <c:when test="${moi.role == 'ADMIN'}">
+                <a href="${ctx}/admin">Statistiques</a>
+                <a href="${ctx}/admin/historique">Historique</a>
+                <a href="${ctx}/admin/produits">Produits</a>
+                <a href="${ctx}/admin/categories">Catégories</a>
+                <a href="${ctx}/admin/stock">Stock</a>
+                <a href="${ctx}/admin/tables">Tables</a>
+                <a href="${ctx}/admin/utilisateurs">Utilisateurs</a>
+                <a href="${ctx}/commandes">Écran</a>
+                <a href="${ctx}/caisse">Caisse</a>
+                <a href="${ctx}/serveur/tables">Service</a>
+            </c:when>
+        </c:choose>
+    </nav>
+    <c:if test="${not empty moi}">
+        <form class="qui" method="post" action="${ctx}/logout">
+            <span>${moi.nom} · ${moi.role.libelle}</span>
+            <button class="btn petit discret" type="submit">Déconnexion</button>
+        </form>
+    </c:if>
+</header>
+<main>
+    <c:if test="${not empty sessionScope.flashSucces}">
+        <p class="flash ok"><c:out value="${sessionScope.flashSucces}"/></p>
+        <c:remove var="flashSucces" scope="session"/>
+    </c:if>
+    <c:if test="${not empty sessionScope.flashErreur}">
+        <p class="flash ko"><c:out value="${sessionScope.flashErreur}"/></p>
+        <c:remove var="flashErreur" scope="session"/>
+    </c:if>
