@@ -26,7 +26,7 @@ Dans un café ou un restaurant, la prise de commande se fait souvent de mémoire
 
 Ce projet propose une **application web JEE** qui suit une commande de bout en bout : prise à table (sur le téléphone du serveur), transmission à la cuisine par un reçu imprimé, modifications tracées, encaissement (y compris l'addition partagée) et analyse de l'activité par l'administrateur.
 
-Conformément au sujet, l'application utilise **Servlets + JSP** selon le modèle **MVC**, **Hibernate** pour la persistance (avec création automatique des tables et relations `@OneToMany` / `@ManyToOne`), une base **PostgreSQL**, une conception **UML**, et **Git / GitHub** pour le travail en binôme.
+Conformément au sujet, l'application utilise **Servlets + JSP** selon le modèle **MVC**, **Hibernate** pour la persistance (avec création automatique des tables et relations `@OneToMany` / `@ManyToOne`), une base **MySQL**, une conception **UML**, et **Git / GitHub** pour le travail en binôme.
 
 ## 2. Analyse des besoins
 
@@ -83,7 +83,7 @@ JSP + JSTL (V)     → affichage, aucune logique métier
 |---|---|
 | Jakarta Servlet 6 / JSP 3.1 / JSTL 3 | imposé, Tomcat 10.1 |
 | Hibernate 6.6 | imposé ; annotations JPA ; `hbm2ddl.auto=update` crée les tables |
-| PostgreSQL | SGBD relationnel robuste et libre |
+| MySQL | SGBD relationnel libre, très répandu, inclus dans XAMPP |
 | jBCrypt | hash des mots de passe avec sel (BNF‑01) |
 | JUnit 5 | tests de la logique métier |
 | HTML / CSS / JS natif | pas de framework : application légère, pages mobiles simples |
@@ -172,4 +172,4 @@ Les agrégations utilisent du **HQL** avec `group by`, `sum` et `count` (`Statis
 
 ## 10. Conclusion
 
-Le projet couvre tous les points du sujet (Servlets / JSP en MVC, Hibernate avec génération des tables et relations, PostgreSQL, authentification, CRUD, UML, Git) et répond à un besoin réel. La principale difficulté métier, la modification d'une commande déjà en cuisine, a été résolue par un **versionnement des modifications**, qui garantit à la fois la traçabilité pour l'administrateur et la clarté pour la cuisine.
+Le projet couvre tous les points du sujet (Servlets / JSP en MVC, Hibernate avec génération des tables et relations, MySQL, authentification, CRUD, UML, Git) et répond à un besoin réel. La principale difficulté métier, la modification d'une commande déjà en cuisine, a été résolue par un **versionnement des modifications**, qui garantit à la fois la traçabilité pour l'administrateur et la clarté pour la cuisine.

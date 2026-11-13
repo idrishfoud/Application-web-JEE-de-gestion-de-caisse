@@ -4,13 +4,14 @@
         "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
 <hibernate-configuration>
     <session-factory>
-        <!-- Connexion PostgreSQL.
-             Les valeurs peuvent être remplacées sans toucher au code par les
+        <!-- Connexion MySQL (createDatabaseIfNotExist : la base est créée si elle n'existe pas).
+             Valeurs par défaut de XAMPP : utilisateur root sans mot de passe.
+             Elles peuvent être remplacées sans toucher au code par les
              variables d'environnement DB_URL, DB_USER, DB_PASSWORD (voir HibernateUtil). -->
-        <property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
-        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/gestion_caisse</property>
-        <property name="hibernate.connection.username">postgres</property>
-        <property name="hibernate.connection.password">postgres</property>
+        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+        <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/gestion_caisse?createDatabaseIfNotExist=true&amp;useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=Africa/Casablanca</property>
+        <property name="hibernate.connection.username">root</property>
+        <property name="hibernate.connection.password"></property>
         <property name="hibernate.connection.pool_size">10</property>
 
         <!-- Création / mise à jour AUTOMATIQUE des tables à partir des entités (exigence du sujet) -->

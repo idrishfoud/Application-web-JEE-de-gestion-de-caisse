@@ -1,6 +1,6 @@
 # Gestion de caisse : café / restaurant
 
-Application web **JEE** (Servlets + JSP + Hibernate + PostgreSQL) pour gérer les commandes, la cuisine, l'encaissement et les statistiques d'un café / restaurant d'environ 40 tables.
+Application web **JEE** (Servlets + JSP + Hibernate + MySQL) pour gérer les commandes, la cuisine, l'encaissement et les statistiques d'un café / restaurant d'environ 40 tables.
 
 > Projet noté, module J2EE (Architecture JEE 1), ENSA Agadir.
 
@@ -18,16 +18,13 @@ Application web **JEE** (Servlets + JSP + Hibernate + PostgreSQL) pour gérer le
 - JDK 17 ou plus
 - Maven 3.9 ou plus
 - Apache Tomcat **10.1** (Jakarta EE 10)
-- PostgreSQL 14 ou plus
+- MySQL 8 ou MariaDB 10.4+ (par exemple celui de XAMPP)
 
 ## Installation
 
-1. **Créer la base** (les tables sont créées automatiquement par Hibernate au premier démarrage) :
-   ```sql
-   CREATE DATABASE gestion_caisse;
-   ```
+1. **Démarrer MySQL** (par exemple depuis le panneau XAMPP). La base `gestion_caisse` et ses tables sont créées **automatiquement** au premier démarrage (option `createDatabaseIfNotExist` + Hibernate).
 2. **Configurer la connexion**, au choix :
-   - modifier `src/main/resources/hibernate.cfg.xml` (utilisateur / mot de passe) ;
+   - modifier `src/main/resources/hibernate.cfg.xml` (par défaut : `root` sans mot de passe, comme XAMPP) ;
    - **ou**, sans toucher au code, définir les variables d'environnement `DB_URL`, `DB_USER`, `DB_PASSWORD` avant de lancer Tomcat.
 3. **Construire** :
    ```bash

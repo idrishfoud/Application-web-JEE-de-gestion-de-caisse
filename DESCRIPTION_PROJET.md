@@ -19,7 +19,7 @@ Aujourd'hui, le serveur prend la commande à la table et la retient ou la note s
 | **Modélisation UML** | Diagrammes de cas d'utilisation, de séquence, d'états et de classes |
 | **MVC** | Modèle = entités Hibernate + services ; Vue = JSP ; Contrôleur = Servlets |
 | **Hibernate** (persistance, tables créées automatiquement, relations) | Entités annotées `@Entity`, `hbm2ddl.auto=update`, relations `@OneToMany` / `@ManyToOne` |
-| **Base relationnelle** | PostgreSQL |
+| **Base relationnelle** | MySQL |
 | **Authentification** | Connexion, rôles (Admin, Caissier, Serveur), filtre de sécurité |
 | **CRUD** | Produits, catégories, tables, utilisateurs, stock, commandes |
 | **Git / GitHub** en binôme | Dépôt GitHub, branches par fonctionnalité, commits clairs |
@@ -94,7 +94,7 @@ Aujourd'hui, le serveur prend la commande à la table et la retient ou la note s
 | Langage | Java 17 |
 | Web | Servlets + JSP + JSTL |
 | Persistance | **Hibernate** (annotations JPA) |
-| Base de données | PostgreSQL |
+| Base de données | MySQL |
 | Serveur | Apache Tomcat 10 |
 | Build | Maven |
 | Versionnement | Git + GitHub |
@@ -116,7 +116,7 @@ Navigateur (PC caisse / téléphone serveur)
         ▼
   DAO (Hibernate Session)
         ▼
-  Entités @Entity  ◄──►  PostgreSQL
+  Entités @Entity  ◄──►  MySQL
 ```
 
 ### Entités principales (première version)
@@ -142,7 +142,7 @@ Relations principales : Categorie 1─* Produit · TableRestaurant 1─* Command
 |---|---|---|
 | 6 | Dépôt Git / GitHub | dépôt, `.gitignore`, README, branches, binôme invité |
 | 7 | Projet Maven + Tomcat | structure MVC des packages, page d'accueil qui fonctionne |
-| 8 | Hibernate + PostgreSQL | `hibernate.cfg.xml`, `HibernateUtil`, entités annotées, tables générées automatiquement |
+| 8 | Hibernate + MySQL | `hibernate.cfg.xml`, `HibernateUtil`, entités annotées, tables générées automatiquement |
 | 9 | DAO génériques | `GenericDao<T>` (CRUD) + DAO spécifiques |
 
 ### Phase 3 : Développement

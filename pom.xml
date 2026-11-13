@@ -40,11 +40,11 @@
             <artifactId>hibernate-core</artifactId>
             <version>6.6.4.Final</version>
         </dependency>
-        <!-- Pilote JDBC PostgreSQL (utilisé par Hibernate) -->
+        <!-- Pilote JDBC MySQL (utilisé par Hibernate) -->
         <dependency>
-            <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
-            <version>42.7.4</version>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.1.0</version>
         </dependency>
         <!-- Hash des mots de passe -->
         <dependency>

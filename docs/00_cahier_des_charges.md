@@ -138,7 +138,7 @@ Chaque besoin a un identifiant (`BF‑xx`), qu'on réutilisera dans les cas d'ut
 
 - Java EE : **Servlets + JSP**
 - **Hibernate** pour la persistance, avec génération automatique des tables et relations `@OneToMany` / `@ManyToOne`
-- Base de données relationnelle : **PostgreSQL**
+- Base de données relationnelle : **MySQL**
 - Modélisation **UML**
 - Architecture **MVC**
 - **Git + GitHub**, travail en binôme

@@ -14,7 +14,7 @@ participant "login.jsp" as V
 participant "LoginServlet" as C
 participant "AuthService" as S
 participant "UtilisateurDao" as D
-database PostgreSQL as DB
+database MySQL as DB
 
 Utilisateur -> V : saisit login / mot de passe
 V -> C : POST /login
@@ -44,7 +44,7 @@ participant "CommandeServlet" as C
 participant "CommandeService" as S
 participant "CommandeDao" as CD
 participant "ProduitDao" as PD
-database PostgreSQL as DB
+database MySQL as DB
 
 Serveur -> F : POST /serveur/commande (table, quantités)
 F -> F : beginTransaction()
