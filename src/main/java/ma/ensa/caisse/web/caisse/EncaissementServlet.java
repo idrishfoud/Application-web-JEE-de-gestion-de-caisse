@@ -10,6 +10,7 @@ import ma.ensa.caisse.model.Paiement;
 import ma.ensa.caisse.model.StatutCommande;
 import ma.ensa.caisse.service.CommandeService;
 import ma.ensa.caisse.service.PaiementService;
+import ma.ensa.caisse.util.Formats;
 import ma.ensa.caisse.util.MetierException;
 import ma.ensa.caisse.web.BaseServlet;
 
@@ -38,8 +39,8 @@ public class EncaissementServlet extends BaseServlet {
             Paiement p = paiementService.payer(id, utilisateur(req),
                     mode == null ? null : ModePaiement.valueOf(mode),
                     lireDecimal(req, "montant"), lireDecimal(req, "montantRecu"), lireDecimal(req, "pourboire"));
-            String message = "Paiement de " + p.getMontant() + " DH enregistré";
-            if (p.getMode() == ModePaiement.ESPECES) message += " · Rendu : " + p.getRenduMonnaie() + " DH";
+            String message = "Paiement de " + Formats.montant(p.getMontant()) + " DH enregistré";
+            if (p.getMode() == ModePaiement.ESPECES) message += " · Rendu : " + Formats.montant(p.getRenduMonnaie()) + " DH";
             if (p.getCommande().getStatut() == StatutCommande.PAYEE) {
                 // « Encaisser une commande » <<include>> « Générer un ticket » : le ticket est produit
                 // automatiquement ; l'imprimer reste un choix (<<extend>> « Imprimer un ticket »).

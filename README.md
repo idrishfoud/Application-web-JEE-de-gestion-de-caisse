@@ -48,6 +48,21 @@ Au premier démarrage, l'application crée un jeu de données de démonstration 
 ### Utiliser l'application depuis un téléphone
 Le PC qui fait tourner Tomcat et le téléphone du serveur doivent être sur le **même Wi‑Fi**. Sur le téléphone, ouvrir `http://<adresse-IP-du-PC>:8080/caisse` (adresse IP donnée par `ipconfig`).
 
+### Dépannage
+
+**« The driver manager is not properly initialized » / accès refusé à MySQL.** Un autre MySQL occupe souvent le port 3306 (par exemple le service Windows *MySQL80*, installé à part, avec un mot de passe root). Deux solutions :
+- donner son mot de passe à l'application : variable `DB_PASSWORD` avant de lancer Tomcat ;
+- ou lancer le MySQL de XAMPP sur un autre port et y pointer l'application :
+  ```powershell
+  C:\xampp\mysql\bin\mysqld.exe --port=3307
+  $env:DB_URL="jdbc:mysql://127.0.0.1:3307/gestion_caisse?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=Africa/Casablanca"
+  C:\chemin\vers\tomcat\bin\catalina.bat run
+  ```
+
+**Remettre les données de démonstration à zéro** (avant une soutenance, pour que l'historique finisse à la date du jour) : arrêter Tomcat, exécuter `DROP DATABASE gestion_caisse;` dans MySQL, puis redémarrer Tomcat. ⚠️ Toutes les données sont effacées.
+
+**La caisse refuse de se fermer.** C'est voulu (règle métier) : aucune commande ne doit rester ouverte (toutes payées ou annulées) avant la clôture.
+
 ## Architecture
 
 ```

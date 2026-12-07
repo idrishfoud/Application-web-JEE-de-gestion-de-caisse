@@ -4,6 +4,7 @@ import ma.ensa.caisse.dao.CommandeDao;
 import ma.ensa.caisse.dao.PaiementDao;
 import ma.ensa.caisse.dao.SessionCaisseDao;
 import ma.ensa.caisse.model.*;
+import ma.ensa.caisse.util.Formats;
 import ma.ensa.caisse.util.MetierException;
 
 import java.math.BigDecimal;
@@ -50,7 +51,7 @@ public class PaiementService {
         if (mode == null) throw new MetierException("Choisissez un mode de paiement.");
         if (montant == null || montant.signum() <= 0) throw new MetierException("Le montant doit être positif.");
         if (montant.compareTo(reste) > 0) {
-            throw new MetierException("Le montant dépasse le reste à payer (" + reste + " DH).");
+            throw new MetierException("Le montant dépasse le reste à payer (" + Formats.montant(reste) + " DH).");
         }
         BigDecimal tip = pourboire == null ? BigDecimal.ZERO : pourboire;
         if (tip.signum() < 0) throw new MetierException("Le pourboire ne peut pas être négatif.");
@@ -64,7 +65,7 @@ public class PaiementService {
         } else {
             recu = montantRecu == null ? du : montantRecu;
             if (recu.compareTo(du) < 0) {
-                throw new MetierException("Montant reçu insuffisant : il faut au moins " + du + " DH.");
+                throw new MetierException("Montant reçu insuffisant : il faut au moins " + Formats.montant(du) + " DH.");
             }
             rendu = recu.subtract(du);
         }
