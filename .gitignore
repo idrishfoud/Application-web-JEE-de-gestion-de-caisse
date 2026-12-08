@@ -18,3 +18,12 @@ Thumbs.db
 
 # Sujet du projet (document du module, non publié)
 Projet not*.pdf
+
+# LaTeX (fichiers intermédiaires)
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+*.synctex.gz

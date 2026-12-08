@@ -1,0 +1,1229 @@
+% =====================================================================
+%  Rapport de projet -- Gestion de caisse (JEE)
+%  Compilation : pdflatex rapport.tex (deux fois, pour la table des matières)
+%  ou sur Overleaf : importer le dossier docs/rapport (rapport.tex + images/).
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.3cm, headheight=14pt]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{shapes.multipart, positioning, arrows.meta, calc, fit, backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{images/}}
+
+% --- Couleurs et mise en forme -------------------------------------
+\definecolor{vert}{HTML}{1F6F5C}
+\definecolor{vertclair}{HTML}{E6F2EE}
+\definecolor{gris}{HTML}{6B6B6B}
+\definecolor{fondcode}{HTML}{F6F6F4}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small, labelfont=bf}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris} Gestion de caisse pour café / restaurant}
+\fancyhead[R]{\small\color{gris} Rapport de projet JEE}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Code source ---------------------------------------------------
+\lstdefinestyle{java}{
+  language=Java, basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{fondcode},
+  keywordstyle=\color{vert}\bfseries, commentstyle=\color{gris}\itshape,
+  stringstyle=\color{orange!70!black}, frame=single, rulecolor=\color{black!15},
+  breaklines=true, columns=fullflexible, keepspaces=true, showstringspaces=false,
+  xleftmargin=2pt, xrightmargin=2pt, morekeywords={var},
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ê}{{\^e}}1 {ç}{{\c{c}}}1
+           {É}{{\'E}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {ù}{{\`u}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+}
+\lstset{style=java}
+
+% --- Lien GitHub : écrire l'adresse entre les accolades quand le dépôt est publié
+\def\lienGitHub{}
+
+% --- Styles TikZ des diagrammes -------------------------------------
+\tikzset{
+  classe/.style={rectangle split, rectangle split parts=2, draw, fill=vertclair,
+    font=\scriptsize, align=left, inner sep=3pt, text width=3.9cm,
+    rectangle split part fill={vert!25, vertclair}},
+  assoc/.style={draw, thin},
+  compo/.style={draw, thin, {Diamond[fill=black, length=7pt, width=5pt]}-},
+  mult/.style={font=\scriptsize, inner sep=1pt},
+  etat/.style={draw, rounded corners=6pt, fill=vertclair, minimum height=0.8cm,
+    minimum width=2.3cm, font=\footnotesize\bfseries},
+  trans/.style={-{Stealth[length=6pt]}, thin},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
+  couche/.style={draw, rounded corners=3pt, fill=vertclair, minimum width=10.6cm, text width=10.2cm,
+    minimum height=0.85cm, font=\footnotesize, align=center},
+  mlbl/.style={font=\scriptsize, anchor=south, inner sep=1.5pt},
+  msg/.style={-{Stealth[length=5pt]}, thin},
+  retour/.style={-{Stealth[length=5pt]}, thin, dashed},
+  part/.style={draw, fill=vertclair, font=\scriptsize\bfseries, minimum height=0.6cm, inner sep=3pt},
+}
+
+\begin{document}
+
+% =====================================================================
+%  PAGE DE GARDE
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+{\large ENSA Agadir, Université Ibn Zohr\par}
+\vspace{2pt}
+{\normalsize Module JEE -- Architecture JEE 1\par}
+\vspace{3.2cm}
+{\color{vert}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.5cm}
+{\Huge\bfseries Rapport de projet\par}
+\vspace{0.4cm}
+{\LARGE Application web de gestion de caisse\\[4pt] pour café / restaurant\par}
+\vspace{0.5cm}
+{\color{vert}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.8cm}
+{\large Servlets \textbullet{} JSP \textbullet{} Hibernate \textbullet{} MySQL \textbullet{} MVC \textbullet{} UML\par}
+\vfill
+{\large Binôme :\par}
+\vspace{4pt}
+{\Large \textbf{Idris HFOUD} \quad et \quad \textbf{Abdelilah MANSOURI}\par}
+\vspace{2.5cm}
+{\large 13 novembre 2026\par}
+\end{titlepage}
+
+% =====================================================================
+%  RÉSUMÉ, TABLES
+% =====================================================================
+\section*{Résumé}
+Ce rapport présente la conception et la réalisation d'une application web JEE de
+gestion de caisse pour un café / restaurant d'environ 40 tables. L'application suit
+une commande de bout en bout : prise de commande sur le téléphone du serveur, reçu
+imprimé pour la cuisine, modifications tracées même pendant la préparation,
+encaissement en espèces ou par carte avec addition partagée et pourboire, ouverture
+et fermeture de la caisse, gestion du stock, et statistiques pour l'administrateur.
+
+L'application respecte les contraintes du sujet : Servlets et JSP organisés selon le
+modèle MVC, persistance avec Hibernate (tables générées automatiquement, relations
+\texttt{@OneToMany} / \texttt{@ManyToOne}), base relationnelle MySQL, modélisation
+UML, authentification, opérations CRUD et suivi de version avec Git. Elle compte
+62 classes Java, 28 pages JSP et 24 tests unitaires qui passent tous.
+
+\vspace{0.4cm}
+\tableofcontents
+\listoffigures
+\newpage
+
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+
+Dans beaucoup de cafés et de restaurants, la prise de commande se fait encore de
+mémoire ou sur un carnet. Cette organisation pose des problèmes concrets : une
+commande oubliée, une modification qui n'arrive pas en cuisine, une erreur dans le
+rendu de monnaie, et aucune vision fiable des ventes ou du stock.
+
+Notre projet répond à ce besoin avec une application web unique, utilisée à la fois
+sur le PC de la caisse et sur le téléphone des serveurs. Elle couvre tout le cycle
+de vie d'une commande, de la table jusqu'au bilan du soir.
+
+Le projet a été mené en plusieurs étapes :
+\begin{enumerate}
+  \item l'analyse des besoins, formalisée dans un cahier des charges (34 besoins
+        fonctionnels, 16 règles de gestion, 8 besoins non fonctionnels) ;
+  \item la conception UML : cas d'utilisation, descriptions textuelles, diagrammes
+        de séquence, diagramme d'états et diagramme de classes ;
+  \item la réalisation en Java EE selon une architecture MVC en couches ;
+  \item les tests unitaires et les tests fonctionnels dans le navigateur.
+\end{enumerate}
+
+Ce rapport suit le même ordre. La section~\ref{sec:analyse} présente l'analyse,
+la section~\ref{sec:conception} la conception UML, la section~\ref{sec:architecture}
+l'architecture technique et la section~\ref{sec:realisation} les écrans réalisés.
+Viennent ensuite les tests, la gestion de version, les difficultés rencontrées et
+les perspectives.
+
+% =====================================================================
+\section{Analyse des besoins}\label{sec:analyse}
+% =====================================================================
+
+\subsection{Contexte et problèmes à résoudre}
+L'établissement compte environ 40 tables. Ses difficultés actuelles sont :
+\begin{itemize}
+  \item des commandes oubliées ou mal transmises à la cuisine ;
+  \item des modifications de commande non tracées, source de litiges et de pertes ;
+  \item un calcul manuel de l'addition et du rendu de monnaie, donc des erreurs ;
+  \item aucune vision sur les ventes, les produits populaires ou le stock.
+\end{itemize}
+
+\paragraph{Objectif.} Fournir une application web qui couvre tout le cycle d'une
+commande, de la prise à table jusqu'à l'encaissement et à l'analyse, accessible
+depuis le PC de caisse et depuis le téléphone des serveurs.
+
+\paragraph{Hors périmètre.} Le paiement en ligne et la connexion à un terminal
+bancaire (on enregistre seulement qu'un paiement a été fait par carte), la
+réservation de tables, la livraison, la comptabilité avancée, et un écran dédié
+à la cuisine (le chef travaille avec le reçu papier).
+
+\subsection{Acteurs}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{Acteur} & \textbf{Type} & \textbf{Rôle} \\
+\midrule
+Administrateur & principal & gère le menu, les tables, les utilisateurs et le stock ; consulte les statistiques \\
+Caissier & principal & ouvre et ferme la caisse, encaisse les commandes \\
+Serveur & principal & saisit, modifie et suit les commandes, gère les tables \\
+Chef & hors système & reçoit les reçus imprimés, appelle le serveur à voix haute \\
+Client & hors système & commande et paie, sans utiliser l'application \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+En UML, un acteur interagit directement avec le système. Le chef et le client ne
+touchent jamais à l'application : ils n'apparaissent donc pas dans le diagramme de
+cas d'utilisation. Les trois acteurs principaux héritent d'un acteur abstrait
+\emph{Personnel}, qui porte le cas commun « S'authentifier ».
+
+\subsection{Besoins fonctionnels}
+Chaque besoin porte un identifiant \texttt{BF-xx}, réutilisé dans la conception,
+les tests et la correspondance avec les écrans (annexe~\ref{ann:correspondance}).
+
+\begin{longtable}{@{}p{1.3cm} p{14.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Besoin} \\
+\midrule
+\endhead
+\multicolumn{2}{@{}l}{\textit{Authentification (tous les acteurs)}} \\
+BF-01 & Se connecter avec un identifiant et un mot de passe \\
+BF-02 & Être redirigé vers l'espace de son rôle après la connexion \\
+BF-03 & Se déconnecter \\
+BF-04 & Ne pas pouvoir accéder aux pages d'un autre rôle \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Espace serveur}} \\
+BF-10 & Voir le plan des tables (libre / occupée) \\
+BF-11 & Créer une commande pour une table : produits, quantités, remarque \\
+BF-12 & Imprimer le reçu cuisine \\
+BF-13 & Modifier une commande (ajouter, retirer, changer une quantité), même en préparation \\
+BF-14 & Imprimer un bon de modification qui ne contient que les différences \\
+BF-15 & Annuler une commande avec un motif \\
+BF-16 & Changer le statut d'une commande (en préparation, prête, servie) \\
+BF-17 & Voir la liste de ses commandes en cours \\
+BF-18 & Utiliser l'espace depuis un téléphone (pages adaptées au mobile) \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Espace caissier}} \\
+BF-20 & Voir les commandes à encaisser \\
+BF-21 & Encaisser une commande en espèces ou par carte \\
+BF-22 & Partager l'addition en plusieurs paiements \\
+BF-23 & Calculer automatiquement le rendu de monnaie \\
+BF-24 & Enregistrer un pourboire \\
+BF-25 & Imprimer le ticket client \\
+BF-26 & Utiliser une calculatrice intégrée \\
+BF-27 & Ouvrir la caisse avec un fond de caisse et la fermer avec le bilan du jour \\
+BF-28 & Saisir une commande à la place d'un serveur (mode dégradé), avec le compte du serveur \\
+BF-29 & Consulter le menu (produits, prix, disponibilité) \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Espace administrateur}} \\
+BF-30 & CRUD des catégories \\
+BF-31 & CRUD des produits (nom, prix, catégorie, disponibilité) \\
+BF-32 & CRUD des tables (numéro, capacité), aussi accessible au serveur \\
+BF-33 & CRUD des utilisateurs (nom, identifiant, rôle, actif) \\
+BF-34 & Gérer le stock : quantité, seuil d'alerte, réapprovisionnement \\
+BF-35 & Voir les alertes de stock bas \\
+BF-36 & Consulter l'historique des commandes et de leurs modifications \\
+BF-37 & Chiffre d'affaires par jour, semaine et mois, avec comparaison entre périodes \\
+BF-38 & Produits les plus vendus, consommation par catégorie \\
+BF-39 & Pourboires par serveur, nombre de modifications et d'annulations par serveur \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Commun}} \\
+BF-40 & Écran des commandes avec leurs statuts, rafraîchi automatiquement \\
+\bottomrule
+\end{longtable}
+
+\subsection{Règles de gestion}
+Les règles de gestion sont codées dans la couche service. Chaque règle est
+rappelée en commentaire dans le code (par exemple \texttt{// RG-06}).
+
+\begin{longtable}{@{}p{1.3cm} p{14.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Règle} \\
+\midrule
+\endhead
+RG-01 & Cycle d'une commande : Saisie $\rightarrow$ En préparation $\rightarrow$ Prête $\rightarrow$ Servie $\rightarrow$ Payée \\
+RG-02 & Une commande peut être annulée tant qu'elle n'est pas payée et qu'aucun paiement partiel n'a été fait ; le motif est obligatoire \\
+RG-03 & Une table n'a qu'une seule commande ouverte à la fois \\
+RG-04 & Une commande payée ou annulée ne peut plus être modifiée \\
+RG-05 & Chaque modification enregistre son auteur, sa date et le détail (avant / après) \\
+RG-06 & Le prix unitaire est copié dans la ligne de commande au moment de la saisie \\
+RG-07 & Total de la commande $= \sum$ (quantité $\times$ prix unitaire) des lignes \\
+RG-08 & La commande devient payée quand $\sum$ paiements $\geq$ total ; le pourboire n'entre pas dans ce calcul \\
+RG-09 & Rendu de monnaie $=$ montant reçu $-$ montant payé $-$ pourboire (espèces uniquement) \\
+RG-10 & Le pourboire est attribué au serveur de la commande \\
+RG-11 & Le stock diminue quand un produit est commandé, et remonte s'il est retiré ou si la commande est annulée \\
+RG-12 & Un produit indisponible ou en rupture ne peut pas être commandé \\
+RG-13 & Seul l'administrateur modifie le menu, les prix et les utilisateurs ; les tables sont gérées par l'administrateur et le serveur \\
+RG-14 & Un utilisateur désactivé ne peut plus se connecter ; on ne supprime jamais un utilisateur qui a des commandes \\
+RG-15 & Une session de caisse par jour ; une caisse fermée ne reçoit plus de paiement et ne peut pas être rouverte ; on ne ferme que s'il ne reste aucune commande ouverte \\
+RG-16 & Aucun paiement tant que la caisse du jour n'est pas ouverte \\
+\bottomrule
+\end{longtable}
+
+\subsection{Besoins non fonctionnels}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{ID} & \textbf{Catégorie} & \textbf{Besoin} \\
+\midrule
+BNF-01 & Sécurité & mots de passe hachés avec BCrypt, jamais stockés en clair \\
+BNF-02 & Sécurité & contrôle d'accès par rôle sur chaque URL \\
+BNF-03 & Ergonomie & interface lisible, gros boutons pour le serveur sur mobile \\
+BNF-04 & Performance & page affichée en moins de 2 secondes sur le réseau local \\
+BNF-05 & Fiabilité & aucune vente perdue ou enregistrée à moitié (transactions) \\
+BNF-06 & Portabilité & navigateur récent, sur PC comme sur téléphone \\
+BNF-07 & Maintenabilité & architecture MVC en couches, code organisé en packages \\
+BNF-08 & Traçabilité & historique Git clair, un commit par étape \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\section{Conception UML}\label{sec:conception}
+% =====================================================================
+
+\subsection{Diagramme de cas d'utilisation}
+Le diagramme de la figure~\ref{fig:cu} montre qui utilise le système et pour faire
+quoi. Il a été réalisé avec Astah, et le code a ensuite été aligné sur lui.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{uml_cas_utilisation}
+  \caption{Diagramme de cas d'utilisation}
+  \label{fig:cu}
+\end{figure}
+
+Points à retenir :
+\begin{itemize}
+  \item \textbf{Héritage d'acteurs} : Admin, Caissier et Serveur héritent de
+        \emph{Personnel} et partagent le cas « S'authentifier ».
+  \item \textbf{\texttt{include}} : créer une commande inclut toujours le choix
+        d'une table et l'ajout de produits ; encaisser inclut toujours la
+        vérification du paiement et la génération du ticket.
+  \item \textbf{\texttt{extend}} : l'impression du ticket est optionnelle ; elle
+        étend la génération du ticket.
+  \item « Gérer les tables », « Consulter les commandes » et « Consulter le menu »
+        sont partagés entre plusieurs acteurs. Le contrôle d'accès du code
+        (\texttt{AuthFilter}) reflète exactement ce partage.
+\end{itemize}
+
+\subsection{Descriptions textuelles}
+Le diagramme dit \emph{quoi} ; la description textuelle dit \emph{comment}, étape
+par étape, y compris quand quelque chose se passe mal. Nous avons décrit les quatre
+cas les plus importants : s'authentifier, saisir, modifier et encaisser une commande.
+Les deux derniers sont présentés ici.
+
+\subsubsection*{CU-03 : Modifier une commande}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+Acteur & Serveur \\
+Pré-condition & la commande n'est ni payée ni annulée (RG-04) \\
+Post-condition & lignes mises à jour, stock ajusté, modifications tracées, bon de modification imprimé \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Scénario nominal}
+\begin{enumerate}
+  \item Le client demande un changement, ou le serveur corrige une erreur de saisie.
+  \item Le serveur ouvre la commande de la table.
+  \item Le système affiche le menu avec les quantités actuelles pré-remplies.
+  \item Le serveur change les quantités et valide.
+  \item Le système calcule la différence produit par produit (avant / après).
+  \item Pour chaque différence, il met à jour la ligne, ajuste le stock et enregistre
+        une modification (auteur, date, « +1 Café ») sous un nouveau numéro de version.
+  \item Si des produits ont été ajoutés à une commande prête ou servie, elle repasse
+        en préparation.
+  \item Le système affiche le bon de modification, qui ne contient que les changements.
+\end{enumerate}
+\textbf{Alternatifs et erreurs.} Aucune différence : pas de nouvelle version.
+Toutes les quantités à zéro : le système demande d'utiliser « Annuler la commande ».
+Commande déjà payée ou annulée, stock insuffisant : refus avec un message, et rien
+n'est modifié.
+
+\subsubsection*{CU-04 : Encaisser une commande}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+Acteur & Caissier \\
+Pré-condition & commande ni payée ni annulée ; caisse du jour ouverte (RG-15, RG-16) \\
+Post-condition & paiement(s) enregistré(s) ; si tout est payé, commande payée et table libérée \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Scénario nominal}
+\begin{enumerate}
+  \item Le caissier ouvre la liste des commandes à encaisser et en choisit une.
+  \item Le système affiche le détail, le total, le déjà payé et le reste à payer.
+  \item Le caissier saisit le montant, le mode (espèces / carte), le montant reçu
+        et le pourboire.
+  \item Le système vérifie le paiement, calcule le rendu (RG-09) et l'enregistre.
+  \item Si la somme des paiements atteint le total, la commande passe à « Payée »,
+        la table est libérée (RG-08) et le ticket client est généré.
+\end{enumerate}
+\textbf{Alternatifs et erreurs.} Addition partagée : le système propose
+\emph{reste / N} et les étapes 3 à 5 se répètent pour chaque personne. Carte : pas
+de montant reçu, rendu nul. Montant nul ou supérieur au reste, espèces
+insuffisantes, caisse fermée : refus.
+
+\subsection{Diagrammes de séquence}
+Les diagrammes de séquence montrent l'ordre des échanges entre les objets, à travers
+les vraies couches de l'application (Servlet, Service, DAO). Le filtre de transaction,
+présent dans toutes les requêtes, n'est pas répété pour ne pas alourdir les figures.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.62cm]
+  % participants
+  \foreach \x/\n in {0/Serveur, 3.3/CommandeServlet, 6.9/CommandeService, 10.3/Commande, 13.4/CommandeDao}
+    \node[part] (p\n) at (\x,0) {\n};
+  \foreach \x in {0,3.3,6.9,10.3,13.4} \draw[dashed, gris] (\x,-0.5) -- (\x,-17.2);
+  % messages
+  \draw[msg] (0,-1.4) -- node[mlbl] {POST (id, quantités)} (3.3,-1.4);
+  \draw[msg] (3.3,-2.4) -- node[mlbl] {modifier(id, serveur, quantités)} (6.9,-2.4);
+  \draw[msg] (6.9,-3.4) -- node[mlbl] {trouver(id)} (13.4,-3.4);
+  \draw[retour] (13.4,-4.3) -- node[mlbl] {commande} (6.9,-4.3);
+  \draw[msg] (6.9,-5.2) -- ++(0.6,0) -- ++(0,-0.6) node[mlbl, anchor=west, yshift=-1.5pt] {vérifier : statut ouvert (RG-04), stock, disponibilité} -- ++(-0.6,0);
+  \draw[msg] (6.9,-7.0) -- node[mlbl] {version $\leftarrow$ version + 1} (10.3,-7.0);
+  % boucle
+  \draw[gris] (5.6,-7.8) rectangle (12.4,-12.6);
+  \node[font=\scriptsize\bfseries, anchor=north west, fill=white, draw=gris] at (5.6,-7.8) {loop};
+  \node[font=\scriptsize, anchor=north west] at (6.4,-7.85) {[pour chaque produit]};
+  \draw[msg] (6.9,-9.0) -- ++(0.6,0) -- ++(0,-0.6) node[mlbl, anchor=west, yshift=-1.5pt] {delta = nouvelle $-$ ancienne} -- ++(-0.6,0);
+  \draw[msg] (6.9,-10.6) -- node[mlbl] {créer / modifier / retirer la ligne} (10.3,-10.6);
+  \draw[msg] (6.9,-11.8) -- node[mlbl] {ajouter Modification(« $\pm$n Produit », version)} (10.3,-11.8);
+  % opt
+  \draw[gris] (5.6,-13.0) rectangle (12.4,-14.8);
+  \node[font=\scriptsize\bfseries, anchor=north west, fill=white, draw=gris] at (5.6,-13.0) {opt};
+  \node[font=\scriptsize, anchor=north west] at (6.3,-13.05) {[ajout et statut prête / servie]};
+  \draw[msg] (6.9,-14.2) -- node[mlbl] {statut $\leftarrow$ EN\_PREPARATION} (10.3,-14.2);
+  \draw[retour] (6.9,-15.6) -- node[mlbl] {version} (3.3,-15.6);
+  \draw[retour] (3.3,-16.6) -- node[mlbl] {redirection : bon} (0,-16.6);
+\end{tikzpicture}
+\caption{Séquence « Modifier une commande »}
+\label{fig:seq-modifier}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.62cm]
+  \foreach \x/\n in {0/Caissier, 3.3/EncaissementServlet, 7.0/PaiementService, 10.4/SessionCaisseDao, 13.5/Commande}
+    \node[part] (q\n) at (\x,0) {\n};
+  \foreach \x in {0,3.3,7.0,10.4,13.5} \draw[dashed, gris] (\x,-0.5) -- (\x,-14.4);
+  \draw[gris] (-0.6,-1.0) rectangle (14.4,-12.6);
+  \node[font=\scriptsize\bfseries, anchor=north west, fill=white, draw=gris] at (-0.6,-1.0) {loop};
+  \node[font=\scriptsize, anchor=north west] at (0.2,-1.05) {[reste à payer $>$ 0 : un passage par personne]};
+  \draw[msg] (0,-2.4) -- node[mlbl] {POST (montant, mode\dots)} (3.3,-2.4);
+  \draw[msg] (3.3,-3.4) -- node[mlbl] {payer(...)} (7.0,-3.4);
+  \draw[msg] (7.0,-4.4) -- node[mlbl] {duJour(aujourd'hui)} (10.4,-4.4);
+  \draw[retour] (10.4,-5.3) -- node[mlbl] {session ouverte, sinon refus} (7.0,-5.3);
+  \draw[msg] (7.0,-6.3) -- node[mlbl] {getResteAPayer()} (13.5,-6.3);
+  \draw[msg] (7.0,-7.2) -- ++(0.6,0) -- ++(0,-0.6) node[mlbl, anchor=west, yshift=-1.5pt] {0 $<$ montant $\leq$ reste ; rendu = reçu $-$ montant $-$ pourboire} -- ++(-0.6,0);
+  \draw[msg] (7.0,-9.0) -- node[mlbl] {ajouterPaiement(p)} (13.5,-9.0);
+  \draw[msg] (7.0,-10.0) -- node[mlbl] {si soldée : statut $\leftarrow$ PAYEE (RG-08)} (13.5,-10.0);
+  \draw[retour] (7.0,-10.9) -- node[mlbl] {paiement} (3.3,-10.9);
+  \draw[retour] (3.3,-11.8) -- node[mlbl] {message : rendu, reste} (0,-11.8);
+  \draw[msg] (0,-13.6) -- node[mlbl] {GET /ticket/client} (3.3,-13.6);
+\end{tikzpicture}
+\caption{Séquence « Encaisser une commande » avec addition partagée}
+\label{fig:seq-encaisser}
+\end{figure}
+
+\subsection{Diagramme d'états de la commande}
+La commande est l'objet central et change d'état pendant sa vie. Le diagramme de la
+figure~\ref{fig:etats} fixe les transitions autorisées. Dans le code, elles sont
+implémentées par la méthode \texttt{peutPasserA()} de l'énumération
+\texttt{StatutCommande}, couverte par des tests unitaires.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.9cm and 1.4cm]
+  \node[etat] (saisie) {Saisie};
+  \node[etat, right=of saisie] (prep) {En préparation};
+  \node[etat, right=of prep] (prete) {Prête};
+  \node[etat, right=of prete] (servie) {Servie};
+  \node[fill=black, circle, inner sep=2.5pt, left=0.8cm of saisie] (init) {};
+  \draw[trans] (init) -- (saisie);
+  \draw[trans] (saisie) -- node[lbl, below=3pt] {reçu remis} (prep);
+  \draw[trans] (prep) -- node[lbl, below=3pt] {chef appelle} (prete);
+  \draw[trans] (prete) -- node[lbl, below=3pt] {servie} (servie);
+  \draw[trans] (prete.north) to[bend right=50] (prep.60);
+  \draw[trans] (servie.north) to[bend right=32] node[lbl, above] {modification avec ajout} (prep.120);
+  \begin{scope}[on background layer]
+    \node[draw, rounded corners=8pt, dashed, fit=(saisie)(servie), inner sep=14pt,
+          inner ysep=26pt, yshift=8pt, label={[font=\scriptsize\itshape, anchor=north west]north west:commande ouverte}] (ouverte) {};
+  \end{scope}
+  \coordinate (m1) at ($(prep)!0.5!(saisie)$);
+  \coordinate (m2) at ($(prete)!0.5!(servie)$);
+  \node[etat, below=1.6cm of m1] (payee) {Payée};
+  \node[etat, below=1.6cm of m2] (annulee) {Annulée};
+  \draw[trans] (ouverte.south -| payee) -- node[lbl, right] {$\sum$ paiements $\geq$ total} (payee);
+  \draw[trans] (ouverte.south -| annulee) -- node[lbl, right] {annulation (motif)} (annulee);
+  \node[draw, circle, inner sep=3pt, below=0.7cm of payee] (fin1) {};
+  \node[fill=black, circle, inner sep=1.8pt] at (fin1) {};
+  \node[draw, circle, inner sep=3pt, below=0.7cm of annulee] (fin2) {};
+  \node[fill=black, circle, inner sep=1.8pt] at (fin2) {};
+  \draw[trans] (payee) -- (fin1);
+  \draw[trans] (annulee) -- (fin2);
+\end{tikzpicture}
+\caption{Diagramme d'états de la commande}
+\label{fig:etats}
+\end{figure}
+
+Trois choix ressortent de ce diagramme :
+\begin{itemize}
+  \item on peut payer depuis n'importe quel état ouvert : un client pressé peut
+        régler pendant la préparation ;
+  \item un ajout sur une commande prête ou servie la renvoie en préparation, car
+        la cuisine doit préparer les nouveaux produits ;
+  \item l'annulation est impossible après un paiement partiel : il faudrait
+        rembourser, ce qui est hors périmètre.
+\end{itemize}
+
+\subsection{Diagramme de classes}
+
+\subsubsection*{Conception initiale}
+La figure~\ref{fig:classes-init} montre le diagramme de classes dessiné au début du
+projet, avant le codage.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{uml_classes_conception}
+  \caption{Diagramme de classes de la conception initiale}
+  \label{fig:classes-init}
+\end{figure}
+
+\subsubsection*{Modèle implémenté}
+Pendant la réalisation, le modèle a évolué pour répondre à des besoins que le premier
+diagramme ne couvrait pas :
+\begin{itemize}
+  \item la classe \texttt{Caisse} est devenue \texttt{SessionCaisse} : une session
+        par jour, avec le fond de caisse et le bilan figé à la fermeture ;
+  \item le \texttt{Ticket} n'est plus une entité : c'est une vue calculée à partir
+        de la commande et de ses paiements, donc sans risque d'incohérence ;
+  \item trois classes ont été ajoutées : \texttt{ModificationCommande} pour la
+        traçabilité des modifications, \texttt{MouvementStock} pour l'historique du
+        stock, et le champ \texttt{version} dans \texttt{Commande} pour imprimer
+        uniquement les différences ;
+  \item le statut de la table n'est plus stocké : une table est occupée si elle a
+        une commande ouverte, ce qui évite deux informations contradictoires ;
+  \item le total n'est plus un attribut mais une méthode calculée à partir des lignes.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \def\colA{0} \def\colB{5.9} \def\colC{11.8}
+  \node[classe] (cat) at (\colA,0) {\textbf{Categorie}\nodepart{two}id : Long\\nom : String \{unique\}};
+  \node[classe] (prod) at (\colB,0) {\textbf{Produit}\nodepart{two}nom : String\\prix : BigDecimal\\disponible, suiviStock : boolean\\quantiteStock, seuilAlerte : int};
+  \node[classe] (mvt) at (\colC,0) {\textbf{MouvementStock}\nodepart{two}date : LocalDateTime\\type : TypeMouvement\\quantite : int};
+  \node[classe] (table) at (\colA,-3.6) {\textbf{TableRestaurant}\nodepart{two}numero : int \{unique\}\\capacite : int\\active : boolean};
+  \node[classe] (cmd) at (\colB,-3.6) {\textbf{Commande}\nodepart{two}statut : StatutCommande\\dateCreation : LocalDateTime\\remarque : String\\motifAnnulation : String\\version : int\\+ getTotal(), getResteAPayer()};
+  \node[classe] (ligne) at (\colC,-3.6) {\textbf{LigneCommande}\nodepart{two}quantite : int\\prixUnitaire : BigDecimal\\+ getSousTotal()};
+  \node[classe] (user) at (\colA,-7.4) {\textbf{Utilisateur}\nodepart{two}nom : String\\login : String \{unique\}\\motDePasseHash : String\\role : Role, actif : boolean};
+  \node[classe] (paie) at (\colB,-7.4) {\textbf{Paiement}\nodepart{two}date : LocalDateTime\\mode : ModePaiement\\montant, montantRecu,\\renduMonnaie, pourboire :\\\quad BigDecimal};
+  \node[classe] (modif) at (\colC,-7.4) {\textbf{ModificationCommande}\nodepart{two}date : LocalDateTime\\version : int\\description : String};
+  \node[classe] (sess) at (\colA,-11) {\textbf{SessionCaisse}\nodepart{two}jour : LocalDate \{unique\}\\fondDeCaisse : BigDecimal\\dateOuverture, dateFermeture\\totaux figés à la fermeture};
+  % associations
+  \draw[assoc] (cat) -- node[mult, above, pos=0.15] {1} node[mult, above, pos=0.85] {0..*} node[mult, below] {contient} (prod);
+  \draw[assoc] (prod) -- node[mult, above, pos=0.15] {1} node[mult, above, pos=0.85] {0..*} (mvt);
+  \draw[assoc] (prod.south east) -- node[mult, right, pos=0.12] {1} node[mult, above, pos=0.88] {0..*} node[mult, sloped, above] {porte sur} (ligne.north west);
+  \draw[assoc] (table) -- node[mult, above, pos=0.15] {1} node[mult, above, pos=0.85] {0..*} node[mult, below] {concerne} (cmd);
+  \draw[compo] (cmd) -- node[mult, above, pos=0.2] {1} node[mult, above, pos=0.85] {1..*} (ligne);
+  \draw[compo] (cmd) -- node[mult, right, pos=0.2] {1} node[mult, right, pos=0.82] {0..*} (paie);
+  \draw[compo] (cmd.south east) -- node[mult, right, pos=0.15] {1} node[mult, above, pos=0.88] {0..*} (modif.north west);
+  \draw[assoc] (user.north east) -- node[mult, left, pos=0.12] {1} node[mult, below, pos=0.88] {0..*} node[mult, sloped, above] {serveur} (cmd.south west);
+  \draw[assoc] (user) -- node[mult, above, pos=0.15] {1} node[mult, above, pos=0.85] {0..*} node[mult, below] {encaissé par} (paie);
+  \draw[assoc] (user) -- node[mult, right, pos=0.2] {1} node[mult, right, pos=0.8] {0..*} node[mult, left] {ouverte par} (sess);
+  % énumérations
+  \node[draw, fill=white, font=\scriptsize, align=left, text width=9.6cm, anchor=north west] at (3.2,-9.95)
+    {\textbf{Énumérations}\\[1pt]
+     \texttt{Role} : ADMIN, CAISSIER, SERVEUR\\
+     \texttt{StatutCommande} : SAISIE, EN\_PREPARATION, PRETE, SERVIE, PAYEE, ANNULEE\\
+     \texttt{ModePaiement} : ESPECES, CARTE\\
+     \texttt{TypeMouvement} : VENTE, RETOUR, REAPPRO, AJUSTEMENT};
+\end{tikzpicture}
+\caption{Diagramme de classes du modèle implémenté (entités Hibernate). Les liens
+« auteur » de \texttt{ModificationCommande} et de \texttt{MouvementStock} vers
+\texttt{Utilisateur} sont omis pour la lisibilité.}
+\label{fig:classes}
+\end{figure}
+
+Les choix de modélisation importants sont résumés ci-dessous.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5cm} L@{}}
+\toprule
+\textbf{Choix} & \textbf{Raison} \\
+\midrule
+Composition Commande $\rightarrow$ lignes, paiements, modifications
+  & ces objets n'existent pas sans leur commande : \texttt{cascade = ALL, orphanRemoval = true} \\
+\texttt{prixUnitaire} dans \texttt{LigneCommande}
+  & RG-06 : l'historique ne change pas si le prix du produit change \\
+\texttt{version} dans \texttt{Commande} et \texttt{ModificationCommande}
+  & le bon de modification affiche une seule version, donc seulement les différences \\
+\texttt{BigDecimal} pour l'argent
+  & \texttt{double} produit des erreurs d'arrondi (0,1 + 0,2 $\neq$ 0,3) \\
+\texttt{TableRestaurant} plutôt que \texttt{Table}
+  & \texttt{TABLE} est un mot réservé en SQL \\
+Attributs \texttt{actif}, \texttt{active}, \texttt{disponible}
+  & on désactive au lieu de supprimer, pour ne pas casser l'historique (RG-14) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\section{Architecture et choix techniques}\label{sec:architecture}
+% =====================================================================
+
+\subsection{Architecture MVC en couches}
+L'application suit le modèle MVC, complété par une couche service et une couche DAO.
+Chaque couche n'appelle que la couche juste en dessous (figure~\ref{fig:archi}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.32cm]
+  \node[couche, fill=white] (nav) {\textbf{Navigateur} : PC de caisse ou téléphone du serveur (Wi-Fi)};
+  \node[couche, fill=orange!12, below=of nav] (filtres) {\textbf{Filtres} : \texttt{TransactionFilter} (transaction Hibernate) puis \texttt{AuthFilter} (session et rôle)};
+  \node[couche, below=of filtres] (ctrl) {\textbf{Contrôleurs} : 20 Servlets, lisent la requête, appellent un service, choisissent la vue};
+  \node[couche, below=of ctrl] (svc) {\textbf{Services} : règles de gestion RG-xx (\texttt{CommandeService}, \texttt{PaiementService}, \dots)};
+  \node[couche, below=of svc] (dao) {\textbf{DAO} : requêtes HQL paramétrées via la session Hibernate courante};
+  \node[couche, below=of dao] (ent) {\textbf{Entités} : 10 classes \texttt{@Entity}, tables générées par Hibernate};
+  \node[couche, fill=black!8, below=of ent] (db) {\textbf{MySQL} : base \texttt{gestion\_caisse}};
+  \node[couche, fill=blue!7, minimum width=2.6cm, minimum height=4.2cm, right=1.3cm of svc.east, anchor=west, yshift=0.65cm, text width=2.3cm] (vue)
+     {\textbf{Vues}\\ 28 JSP + JSTL dans \texttt{WEB-INF}, sans logique métier};
+  \foreach \a/\b in {nav/filtres, filtres/ctrl, ctrl/svc, svc/dao, dao/ent, ent/db}
+    \draw[-{Stealth}, thin] (\a) -- (\b);
+  \draw[-{Stealth}, thin] (ctrl.east) -- node[font=\tiny, above] {forward} (ctrl.east -| vue.west);
+  \draw[-{Stealth}, thin, dashed] (vue.north) |- node[lbl, pos=0.75, above] {HTML} (nav.east);
+\end{tikzpicture}
+\caption{Architecture en couches de l'application}
+\label{fig:archi}
+\end{figure}
+
+Le serveur n'a pas d'application séparée : il ouvre la même application web sur son
+téléphone, via le Wi-Fi du restaurant. Il n'y a donc qu'un seul code et une seule
+base. Si son téléphone tombe en panne, il se connecte avec son propre compte sur le
+PC de caisse et suit le même scénario (mode dégradé, BF-28).
+
+\subsection{Technologies}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{Technologie} & \textbf{Version} & \textbf{Rôle et justification} \\
+\midrule
+Java & 17 & langage imposé ; version longue durée \\
+Jakarta Servlet / JSP / JSTL & 6.0 / 3.1 / 3.0 & contrôleurs et vues, imposés par le sujet \\
+Apache Tomcat & 10.1 & conteneur web compatible Jakarta EE 10 \\
+Hibernate ORM & 6.6 & persistance imposée ; \texttt{hbm2ddl.auto=update} génère les tables \\
+MySQL / MariaDB & 8 / 10.4 & base relationnelle libre, incluse dans XAMPP \\
+jBCrypt & 0.4 & hachage des mots de passe avec sel \\
+JUnit & 5.11 & tests unitaires de la logique métier \\
+Maven & 3.9 & construction du fichier \texttt{caisse.war} et gestion des dépendances \\
+HTML, CSS, JavaScript natif & -- & pages légères et adaptées au mobile, sans framework \\
+Git & -- & suivi de version, un commit par étape \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Organisation du code}
+Le code est rangé dans le package \texttt{ma.ensa.caisse}, avec un sous-package par
+couche.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l c L@{}}
+\toprule
+\textbf{Package} & \textbf{Classes} & \textbf{Contenu} \\
+\midrule
+\texttt{model} & 14 & 10 entités et 4 énumérations \\
+\texttt{dao} & 10 & \texttt{GenericDao<T>} et un DAO par entité, \texttt{StatistiqueDao} (agrégations HQL) \\
+\texttt{service} & 10 & règles de gestion : commandes, paiements, caisse, stock, statistiques, administration \\
+\texttt{web} & 24 & servlets (sous-packages \texttt{serveur}, \texttt{caisse}, \texttt{admin}), filtres, écouteur de démarrage \\
+\texttt{util} & 4 & \texttt{HibernateUtil}, données de démonstration, formats, exception métier \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Mapping Hibernate}
+Chaque classe du diagramme devient une entité annotée. L'extrait suivant montre les
+relations de la classe \texttt{Commande}, la plus riche du modèle.
+
+\begin{lstlisting}
+@Entity
+@Table(name = "commande")
+public class Commande {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "table_id")
+    private TableRestaurant table;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "serveur_id")
+    private Utilisateur serveur;
+
+    @Enumerated(EnumType.STRING)          // le nom est stocké, pas la position
+    private StatutCommande statut = StatutCommande.SAISIE;
+
+    private int version = 1;              // incrémentée à chaque modification
+
+    @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LigneCommande> lignes = new ArrayList<>();
+
+    @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Paiement> paiements = new ArrayList<>();
+
+    @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ModificationCommande> modifications = new ArrayList<>();
+}
+\end{lstlisting}
+
+{\sloppy Au démarrage, Hibernate crée les dix tables (\texttt{utilisateur},
+\texttt{table\_restaurant}, \texttt{categorie}, \texttt{produit}, \texttt{commande},
+\texttt{ligne\_commande}, \texttt{modification\_commande}, \texttt{paiement},
+\texttt{mouvement\_stock}, \texttt{session\_caisse}). Chaque \texttt{@ManyToOne}
+devient une clé étrangère. La base elle-même est créée automatiquement grâce à
+l'option \texttt{createDatabaseIfNotExist} de l'URL JDBC.\par}
+
+\subsection{Une transaction par requête}
+Un filtre ouvre une transaction Hibernate au début de chaque requête HTTP et la
+valide à la fin. Cela apporte trois avantages :
+\begin{itemize}
+  \item les DAO utilisent \texttt{getCurrentSession()} sans gérer eux-mêmes
+        \texttt{begin} et \texttt{commit} ;
+  \item les associations chargées à la demande restent lisibles dans les JSP ;
+        sans ce filtre, Hibernate lèverait l'erreur
+        \texttt{LazyInitializationException} ;
+  \item en cas d'erreur, tout est annulé : une commande n'est jamais enregistrée à
+        moitié (BNF-05).
+\end{itemize}
+
+\begin{lstlisting}
+public void doFilter(ServletRequest req, ServletResponse resp, FilterChain chain)
+        throws IOException, ServletException {
+    req.setCharacterEncoding("UTF-8");
+    Session session = HibernateUtil.getSessionFactory().getCurrentSession();
+    Transaction tx = session.beginTransaction();
+    try {
+        chain.doFilter(req, resp);
+        if (tx.isActive()) {
+            if (Boolean.TRUE.equals(req.getAttribute(ROLLBACK))) tx.rollback();
+            else tx.commit();
+        }
+    } catch (RuntimeException | IOException | ServletException e) {
+        if (tx.isActive()) tx.rollback();
+        throw e;
+    }
+}
+\end{lstlisting}
+
+Les filtres sont déclarés dans \texttt{web.xml} plutôt que par annotation, car seul
+\texttt{web.xml} garantit leur ordre : la transaction est ouverte en premier et
+englobe toute la suite de la requête, contrôle d'accès compris.
+
+\subsection{Sécurité}
+\begin{itemize}
+  \item \textbf{Mots de passe} hachés avec BCrypt (sel aléatoire), jamais stockés en clair.
+  \item \textbf{Contrôle d'accès} : \texttt{AuthFilter} vérifie chaque URL. Sans
+        session, l'utilisateur revient à la page de connexion ; avec un rôle non
+        autorisé, il reçoit une erreur 403.
+  \item \textbf{Session} : nouvelle session à la connexion (protection contre la
+        fixation de session), cookie \texttt{HttpOnly}, suivi par cookie uniquement.
+  \item \textbf{JSP dans \texttt{WEB-INF}} : elles ne sont pas accessibles directement
+        par une URL.
+  \item \textbf{Injection SQL} : toutes les requêtes HQL sont paramétrées.
+  \item \textbf{XSS} : les saisies sont affichées avec \texttt{<c:out>}, qui les échappe.
+  \item \textbf{Double soumission} : patron Post / Redirect / Get, donc pas de double
+        paiement si l'utilisateur recharge la page.
+\end{itemize}
+
+% =====================================================================
+\section{Réalisation}\label{sec:realisation}
+% =====================================================================
+Les captures de cette section ont été prises sur l'application en fonctionnement,
+avec le jeu de données de démonstration généré au premier démarrage : 40 tables,
+23 produits, 3 serveurs et 60 jours d'historique.
+
+\subsection{Connexion}
+La page de connexion est commune à tous les rôles (figure~\ref{fig:login}). Après
+connexion, chaque utilisateur arrive dans son espace : plan des tables pour le
+serveur, caisse pour le caissier, statistiques pour l'administrateur. Le menu du
+haut ne montre que les pages autorisées pour son rôle.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.38\linewidth]{01_connexion}
+  \caption{Page de connexion}
+  \label{fig:login}
+\end{figure}
+
+\subsection{Espace serveur, sur téléphone}
+Le serveur travaille sur son téléphone. Le plan des tables montre les tables libres
+en vert et les tables occupées en orange, avec le statut de la commande, le serveur
+et l'heure. Toucher une table libre ouvre une nouvelle commande ; toucher une table
+occupée ouvre sa commande en modification.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.3\linewidth}\centering
+    \includegraphics[width=\linewidth]{20_serveur_tables}\\[-2pt]
+    {\small (a) Plan des tables}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.3\linewidth}\centering
+    \includegraphics[width=\linewidth]{21_serveur_saisie}\\[-2pt]
+    {\small (b) Saisie d'une commande}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.3\linewidth}\centering
+    \includegraphics[width=\linewidth]{23_serveur_modification}\\[-2pt]
+    {\small (c) Modification}
+  \end{minipage}
+  \caption{Espace serveur sur téléphone}
+  \label{fig:serveur}
+\end{figure}
+
+La saisie se fait avec des boutons $+$ et $-$ assez grands pour un écran tactile.
+Le total se met à jour pendant la saisie et reste visible en bas de l'écran. Le menu
+ne propose que les produits disponibles, et affiche le stock restant pour les
+produits suivis.
+
+\subsection{Reçu cuisine et bon de modification}
+À la validation, le système affiche le reçu cuisine au format ticket 80 mm, prêt à
+imprimer. Lorsqu'une commande est modifiée, le bon de modification n'imprime que les
+différences de la nouvelle version : dans l'exemple de la figure~\ref{fig:tickets},
+le client a retiré un café et ajouté deux crêpes alors que la commande était déjà
+servie. La commande est donc repartie en préparation.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.42\linewidth}\centering
+    \includegraphics[width=\linewidth]{40_ticket_cuisine}\\[-2pt]
+    {\small (a) Reçu cuisine}
+  \end{minipage}\hspace{0.06\linewidth}
+  \begin{minipage}[t]{0.42\linewidth}\centering
+    \includegraphics[width=\linewidth]{41_bon_modification}\\[-2pt]
+    {\small (b) Bon de modification (version 2)}
+  \end{minipage}
+  \caption{Tickets imprimés pour la cuisine}
+  \label{fig:tickets}
+\end{figure}
+
+Les tickets sont de simples pages HTML mises en forme pour une largeur de 80 mm et
+imprimées avec \texttt{window.print()}. Ils fonctionnent donc sur une imprimante
+thermique comme sur une imprimante classique ou en PDF, sans pilote particulier.
+
+\subsection{Espace caissier}
+La caisse affiche les ventes du jour, les commandes à encaisser et une calculatrice
+intégrée (figure~\ref{fig:caisse}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{30_caisse}
+  \caption{Écran principal de la caisse}
+  \label{fig:caisse}
+\end{figure}
+
+L'écran d'encaissement (figure~\ref{fig:encaisser}) montre le détail de la commande
+et le reste à payer. Le caissier choisit le mode de paiement, peut partager
+l'addition entre plusieurs personnes, et voit le rendu de monnaie se calculer
+pendant la saisie. Dans l'exemple, la commande de 82,00~DH est payée en espèces
+avec un billet de 100~DH et 5~DH de pourboire : le rendu est de 13,00~DH.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{31_encaissement}
+  \caption{Encaissement avec pourboire et calcul du rendu}
+  \label{fig:encaisser}
+\end{figure}
+
+Quand la commande est soldée, la table est libérée et le ticket client s'affiche
+(figure~\ref{fig:ticket-client}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.42\linewidth]{42_ticket_client}
+  \caption{Ticket client généré après l'encaissement}
+  \label{fig:ticket-client}
+\end{figure}
+
+La page « Ouvrir / Fermer la caisse » (figure~\ref{fig:session}) gère la session du
+jour. À l'ouverture, le caissier saisit le fond de caisse. Pendant la journée, la page
+affiche le total des ventes, la répartition espèces / carte, les pourboires et les
+espèces attendues dans le tiroir (fond de caisse + ventes en espèces). La fermeture
+fige ce bilan ; elle est refusée tant qu'une commande reste ouverte.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{32_session_caisse}
+  \caption{Session de caisse du jour et journées précédentes}
+  \label{fig:session}
+\end{figure}
+
+\subsection{Espace administrateur}
+Le tableau de bord (figure~\ref{fig:stats}) regroupe les statistiques demandées :
+\begin{itemize}
+  \item le chiffre d'affaires du jour, de la semaine et du mois, comparé à la
+        période précédente (variation en \%) ;
+  \item l'évolution du chiffre d'affaires sur les 30 derniers jours ;
+  \item les produits les plus vendus et la consommation par catégorie ;
+  \item les pourboires par serveur, et le nombre de modifications et
+        d'annulations par serveur ;
+  \item les alertes de stock bas.
+\end{itemize}
+La période d'analyse peut être choisie : 7, 30, 90 ou 365 jours.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{10_admin_tableau_de_bord}
+  \caption{Tableau de bord des statistiques}
+  \label{fig:stats}
+\end{figure}
+
+Les agrégations sont faites en HQL avec \texttt{group by}, \texttt{sum} et
+\texttt{count} dans \texttt{StatistiqueDao}. L'évolution jour par jour est complétée
+en Java, pour afficher aussi les jours sans vente.
+
+Les pages de gestion suivent toutes le même modèle : la liste à gauche, le formulaire
+d'ajout ou de modification à droite (figures~\ref{fig:produits} et~\ref{fig:stock}).
+Un élément qui a un historique (produit vendu, utilisateur ayant des commandes) ne
+peut pas être supprimé : l'application propose de le désactiver.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{11_admin_produits}
+  \caption{Gestion des produits (CRUD)}
+  \label{fig:produits}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{12_admin_stock}
+  \caption{Gestion du stock : réapprovisionnement, inventaire et derniers mouvements}
+  \label{fig:stock}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{13_admin_utilisateurs}
+  \caption{Gestion des utilisateurs}
+  \label{fig:utilisateurs}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{14_admin_historique}
+  \caption{Historique des commandes, filtré par dates et par statut}
+  \label{fig:historique}
+\end{figure}
+
+\subsection{Écran des commandes}
+L'écran des commandes (figure~\ref{fig:ecran}) est accessible à tous les rôles. Il
+range les commandes ouvertes par statut et se rafraîchit automatiquement toutes les
+20 secondes. Il peut rester affiché sur un écran près du comptoir.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{15_ecran_commandes}
+  \caption{Écran des commandes par statut}
+  \label{fig:ecran}
+\end{figure}
+
+\subsection{Algorithme clé : la modification d'une commande}
+La modification d'une commande déjà en cuisine est la fonctionnalité la plus
+délicate du projet. La méthode \texttt{CommandeService.appliquerQuantites()}
+procède en deux temps.
+
+\begin{enumerate}
+  \item \textbf{Tout vérifier d'abord.} Quantités positives, produit disponible,
+        stock suffisant. Si une règle échoue, une exception est levée avant toute
+        modification : la commande reste intacte.
+  \item \textbf{Appliquer ensuite les différences.} Pour chaque produit dont la
+        quantité change, la ligne est créée, modifiée ou supprimée, le stock est
+        ajusté avec un mouvement tracé, et une modification « +2 Crêpe » est
+        enregistrée sous la nouvelle version.
+\end{enumerate}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+// 2) Appliquer les différences
+int version = commande.getVersion() + 1;
+for (Map.Entry<Produit, Integer> e : demandes.entrySet()) {
+    Produit p = e.getKey();
+    LigneCommande ligne = commande.ligneDe(p.getId());
+    int ancienne = ligne == null ? 0 : ligne.getQuantite();
+    int delta = e.getValue() - ancienne;
+    if (delta == 0) continue;
+
+    if (ligne == null) commande.ajouterLigne(new LigneCommande(p, e.getValue())); // prix copié (RG-06)
+    else if (e.getValue() == 0) commande.retirerLigne(ligne);
+    else ligne.setQuantite(e.getValue());
+
+    if (p.isSuiviStock()) {                                   // RG-11
+        p.setQuantiteStock(p.getQuantiteStock() - delta);
+        mouvements.add(new MouvementStock(p, auteur,
+                delta > 0 ? TypeMouvement.VENTE : TypeMouvement.RETOUR, -delta));
+    }
+    commande.ajouterModification(new ModificationCommande(auteur, version,
+            (delta > 0 ? "+" : "-") + Math.abs(delta) + " " + p.getNom()));
+}
+\end{lstlisting}
+\end{minipage}
+
+Le bon de modification affiche ensuite les modifications d'une seule version : le
+chef ne voit que ce qui a changé, et l'administrateur garde tout l'historique.
+
+% =====================================================================
+\section{Tests}
+% =====================================================================
+
+\subsection{Tests unitaires}
+La logique métier est testée avec JUnit 5, sans base de données : les règles sont
+écrites dans des méthodes statiques ou dans les entités, donc testables directement.
+Les 24 tests passent (commande \texttt{mvn test}).
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l c L@{}}
+\toprule
+\textbf{Classe de test} & \textbf{Tests} & \textbf{Ce qui est vérifié} \\
+\midrule
+\texttt{CommandeServiceTest} & 8 & calcul du total et décrément du stock ; copie du prix ;
+  seules les différences sont tracées ; ligne supprimée à quantité 0 ; refus si stock
+  insuffisant ou produit indisponible, sans rien modifier ; refus d'une modification
+  qui viderait la commande ; pas de nouvelle version sans différence \\
+\texttt{PaiementServiceTest} & 8 & rendu correct avec pourboire exclu ; addition partagée ;
+  refus d'un montant nul, supérieur au reste, d'un reçu insuffisant ou d'un pourboire
+  négatif ; calcul de la variation en \% \\
+\texttt{StatutCommandeTest} & 5 & chemin normal ; retour en préparation après un ajout ;
+  états finaux ; sauts interdits ; contrôle d'accès par rôle sur les URL \\
+\texttt{SessionCaisseTest} & 2 & ouverture puis fermeture ; espèces attendues = fond de caisse + ventes en espèces \\
+\texttt{FormatsTest} & 1 & montants affichés au format français (1~234,50) \\
+\midrule
+\textbf{Total} & \textbf{24} & \textbf{24 réussis, 0 échec} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Tests fonctionnels}
+Les scénarios des descriptions textuelles ont été rejoués dans le navigateur, sur
+l'application déployée dans Tomcat avec MySQL.
+
+\begin{longtable}{@{}p{5.6cm} p{6.2cm} p{3.6cm}@{}}
+\toprule
+\textbf{Scénario} & \textbf{Résultat attendu} & \textbf{Résultat obtenu} \\
+\midrule
+\endhead
+Connexion avec chaque rôle & arrivée dans l'espace du rôle & conforme \\
+Serveur qui ouvre une URL d'administration & erreur 403 & conforme \\
+Mauvais mot de passe & message sans préciser le champ faux & conforme \\
+Saisie d'une commande sur téléphone & commande « Saisie », stock décrémenté, reçu cuisine & conforme \\
+Modification d'une commande servie ($-$1 café, $+$2 crêpes) & bon avec les deux lignes seulement, retour « En préparation », stock ajusté & conforme \\
+Paiement de 82~DH en espèces, 100~DH reçus, 5~DH de pourboire & rendu 13~DH, commande payée, table libérée, ticket client & conforme \\
+Addition partagée d'une commande de 62~DH : 31~DH en espèces (50~DH reçus, 5~DH de pourboire) puis 31~DH par carte & rendu 14~DH, puis commande payée & conforme \\
+Paiement supérieur au reste à payer & refus avec message & conforme \\
+Paiement avant l'ouverture de la caisse & refus (RG-16) & conforme \\
+Fermeture de la caisse avec une commande ouverte & refus (RG-15) & conforme \\
+Création d'une catégorie en double & refus avec message & conforme \\
+Accents dans les pages et les tickets & affichage correct en UTF-8 & conforme \\
+\bottomrule
+\end{longtable}
+
+% =====================================================================
+\section{Gestion de version}
+% =====================================================================
+Le projet est suivi avec Git depuis la première étape. Chaque commit correspond à une
+étape cohérente du projet, avec un message qui commence par son type :
+\texttt{feat} (fonctionnalité), \texttt{fix} (correction), \texttt{docs}
+(documentation) ou \texttt{build} (construction).
+
+\ifx\lienGitHub\empty\else
+Le dépôt est publié sur GitHub : \url{\lienGitHub}.
+\fi
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{Commit} & \textbf{Date} & \textbf{Message} \\
+\midrule
+\texttt{38cef57} & 13/11/2026 & docs: cahier des charges et conception UML \\
+\texttt{587f6f2} & 13/11/2026 & feat: entités Hibernate, DAO et données de démonstration \\
+\texttt{0a663cf} & 13/11/2026 & feat: services métier (commandes, paiements, clôture, stock, statistiques) et tests \\
+\texttt{41b518b} & 13/11/2026 & feat: contrôleurs Servlets, filtres et vues JSP (serveur, caisse, admin, tickets) \\
+\texttt{bb9a227} & 13/11/2026 & docs: rapport du projet \\
+\texttt{79e5faa} & 13/11/2026 & build: passage de PostgreSQL à MySQL \\
+\texttt{4845019} & 13/11/2026 & fix: encodage UTF-8 des JSP inclus et format des pourcentages \\
+\texttt{19a524b} & 13/11/2026 & feat: aligner le code sur le diagramme de cas d'utilisation \\
+\texttt{bf86bb7} & 13/11/2026 & docs: rapport d'avancement en LaTeX, nombre de besoins corrigé \\
+\texttt{93874b6} & 13/11/2026 & docs: noms de macros LaTeX sans conflit \\
+\texttt{a21b741} & 07/12/2026 & fix: montants au format français dans les messages de paiement \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Le fichier \texttt{.gitignore} exclut les fichiers générés (\texttt{target/}), les
+fichiers des IDE et les journaux, pour que le dépôt ne contienne que les sources.
+
+% =====================================================================
+\section{Difficultés rencontrées et solutions}
+% =====================================================================
+\begin{longtable}{@{}p{6.4cm} p{9.2cm}@{}}
+\toprule
+\textbf{Difficulté} & \textbf{Solution retenue} \\
+\midrule
+\endhead
+Modifier une commande déjà en cuisine sans perdre l'information pour le chef
+  & versionnement des modifications ; le bon n'imprime que les différences de la dernière version \\
+\texttt{LazyInitializationException} dans les JSP
+  & une transaction Hibernate par requête, ouverte et fermée par un filtre \\
+Ne jamais enregistrer une commande à moitié
+  & toutes les vérifications avant toute modification, et annulation (rollback) en cas d'erreur \\
+Erreurs d'arrondi sur les montants
+  & \texttt{BigDecimal} partout, jamais \texttt{double} \\
+Historique faussé quand un prix change
+  & prix copié dans chaque ligne de commande (RG-06) \\
+Ordre d'exécution des filtres
+  & filtres déclarés dans \texttt{web.xml} plutôt que par annotations \\
+Accents mal affichés dans les fragments JSP inclus
+  & encodage UTF-8 déclaré pour tous les \texttt{.jsp} et \texttt{.jspf} dans \texttt{web.xml} \\
+JSTL ne sait pas formater les dates \texttt{java.time}
+  & classe utilitaire \texttt{Formats} et méthodes d'affichage dans les entités \\
+Deux serveurs qui ouvrent la même table en même temps
+  & vérification de RG-03 dans le service, juste avant la création \\
+Supprimer un produit, une table ou un utilisateur qui a un historique
+  & refus, avec proposition de le désactiver \\
+Statistiques vides pendant le développement
+  & jeu de données de 60 jours généré au premier démarrage, avec une graine fixe \\
+Choix de la base de données
+  & passage de PostgreSQL à MySQL (inclus dans XAMPP) ; base créée automatiquement \\
+Conflit de port entre deux serveurs MySQL installés sur le même PC
+  & URL de connexion configurable par variable d'environnement (\texttt{DB\_URL}), sans modifier le code \\
+\bottomrule
+\end{longtable}
+
+% =====================================================================
+\section{Limites et perspectives}
+% =====================================================================
+\paragraph{Limites actuelles.}
+\begin{itemize}
+  \item Le paiement par carte est enregistré mais pas traité : il n'y a pas de
+        connexion à un terminal bancaire.
+  \item Une commande partiellement payée ne peut pas être annulée, car le
+        remboursement n'est pas géré.
+  \item L'écran des commandes se rafraîchit toutes les 20 secondes, il n'est pas
+        instantané.
+  \item Le stock est géré par produit, pas par ingrédient.
+\end{itemize}
+
+\paragraph{Perspectives.}
+\begin{itemize}
+  \item Rendre l'écran des commandes instantané avec les WebSockets.
+  \item Ajouter des recettes : un plat consommerait plusieurs ingrédients du stock.
+  \item Ajouter un écran pour la cuisine, en complément du reçu papier.
+  \item Pour une mise en production : HTTPS, un pool de connexions (HikariCP) et des
+        tests d'intégration sur une base de test.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+% =====================================================================
+Ce projet nous a permis de mener une application JEE complète, de l'analyse des
+besoins jusqu'aux tests. L'application couvre tous les points demandés par le
+sujet : Servlets et JSP en MVC, Hibernate avec génération automatique des tables et
+relations \texttt{@OneToMany} / \texttt{@ManyToOne}, base MySQL, authentification,
+opérations CRUD, modélisation UML et suivi de version avec Git.
+
+Elle répond aussi à un besoin réel. La difficulté principale, modifier une commande
+déjà en cuisine, a été résolue par le versionnement des modifications : le chef
+reçoit un bon clair qui ne montre que les changements, et l'administrateur garde
+un historique complet de qui a modifié quoi et quand.
+
+Sur le plan technique, nous retenons surtout l'importance de la séparation en
+couches : les règles de gestion, regroupées dans les services, ont pu être testées
+sans base de données, et le passage de PostgreSQL à MySQL n'a demandé de modifier
+que la configuration.
+
+% =====================================================================
+\appendix
+\section{Installation et exécution}\label{ann:installation}
+% =====================================================================
+\textbf{Prérequis} : JDK 17 ou plus, Maven 3.9, Apache Tomcat 10.1, MySQL 8 ou
+MariaDB 10.4 (par exemple celui de XAMPP).
+
+\begin{enumerate}
+  \item Démarrer MySQL. La base \texttt{gestion\_caisse} et ses tables sont créées
+        automatiquement au premier démarrage.
+  \item Configurer la connexion : par défaut \texttt{root} sans mot de passe sur
+        \texttt{localhost:3306}, comme XAMPP. Sinon, définir les variables
+        d'environnement \texttt{DB\_URL}, \texttt{DB\_USER} et \texttt{DB\_PASSWORD}
+        avant de lancer Tomcat.
+  \item Construire l'application : \texttt{mvn package}.
+  \item Copier \texttt{target/caisse.war} dans le dossier \texttt{webapps} de Tomcat,
+        puis démarrer Tomcat.
+  \item Ouvrir \texttt{http://localhost:8080/caisse}. Depuis un téléphone connecté au
+        même Wi-Fi : \texttt{http://<adresse-IP-du-PC>:8080/caisse}.
+\end{enumerate}
+
+\textbf{Comptes de démonstration}
+\begin{center}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Rôle} & \textbf{Identifiant} & \textbf{Mot de passe} \\
+\midrule
+Administrateur & \texttt{admin} & \texttt{admin123} \\
+Caissier & \texttt{caissier} & \texttt{caisse123} \\
+Serveurs & \texttt{youssef}, \texttt{karim}, \texttt{salma} & \texttt{serveur123} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{Correspondance entre besoins et écrans}\label{ann:correspondance}
+% =====================================================================
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L l >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+\textbf{Écran} & \textbf{URL} & \textbf{Besoins couverts} \\
+\midrule
+Connexion & \texttt{/login}, \texttt{/logout} & BF-01 à BF-04 \\
+Plan des tables & \texttt{/serveur/tables} & BF-10 \\
+Saisie et modification & \texttt{/serveur/commande} & BF-11, BF-13, BF-15, BF-16, BF-18, BF-28 \\
+Mes commandes & \texttt{/serveur/mes-commandes} & BF-17 \\
+Reçu cuisine, bon de modification & \texttt{/ticket/cuisine}, \texttt{/ticket/modification} & BF-12, BF-14 \\
+Caisse et calculatrice & \texttt{/caisse} & BF-20, BF-26 \\
+Encaissement & \texttt{/caisse/encaisser} & BF-21 à BF-24 \\
+Ticket client & \texttt{/ticket/client} & BF-25 \\
+Ouvrir / fermer la caisse & \texttt{/caisse/session} & BF-27 \\
+Menu & \texttt{/menu} & BF-29 \\
+Catégories, produits, tables, utilisateurs & \texttt{/admin/...} & BF-30 à BF-33 \\
+Stock & \texttt{/admin/stock} & BF-34, BF-35 \\
+Historique et détail & \texttt{/admin/historique}, \texttt{/commandes/detail} & BF-36 \\
+Statistiques & \texttt{/admin} & BF-35, BF-37 à BF-39 \\
+Écran des commandes & \texttt{/commandes} & BF-40 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}

@@ -1,6 +1,11 @@
 % =====================================================================
 %  Rapport d'avancement -- Gestion de caisse (JEE)
 %  Compiler avec pdfLaTeX (ou XeLaTeX), par exemple sur Overleaf.
+%
+%  IMAGES : dossier "images" du projet Overleaf
+%     images/casutilisation   -> diagramme de cas d'utilisation
+%     images/classes          -> diagramme de classes
+%  L'extension (.png, .jpg ou .pdf) n'est pas écrite : LaTeX la trouve seul.
 % =====================================================================
 \documentclass[11pt,a4paper]{article}
 
@@ -14,6 +19,9 @@
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
 \usepackage[hidelinks]{hyperref}
 
 \definecolor{vert}{HTML}{1F6F5C}
@@ -27,17 +35,16 @@
 
 \title{\textbf{Rapport d'avancement}\\[4pt]
        \large Application web de gestion de caisse pour café / restaurant (JEE)}
-\author{Module J2EE -- Architecture JEE 1\\
+\author{Module JEE -- Architecture JEE 1\\
         ENSA Agadir, Université Ibn Zohr\\[6pt]
-        Binôme : \textit{Nom Prénom 1} \quad et \quad \textit{Nom Prénom 2}}
+        Binôme : \textit{Idris HFOUD} \quad et \quad \textit{Abdelilah MANSOURI}}
 \date{13 novembre 2026}
 
 \begin{document}
 \maketitle
 
 \noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{
-\textbf{En résumé.} À mi-parcours, la conception est terminée et l'application
-fonctionne de bout en bout. Il reste les tests manuels, la publication sur GitHub
+\textbf{En résumé.} À mi-parcours, la conception est terminée . Il nous reste de la partie du codes  les tests manuels, la publication sur GitHub
 et le rapport final.}}
 
 % ---------------------------------------------------------------------
@@ -73,14 +80,40 @@ Le cahier des charges fixe 3 acteurs, 34 besoins fonctionnels numérotés
 \begin{itemize}
   \item Diagramme de cas d'utilisation, avec héritage d'acteurs
         (\emph{Personnel} $\rightarrow$ Admin, Caissier, Serveur),
-        relations \texttt{include} et \texttt{extend} ;
+        relations \texttt{include} et \texttt{extend}
+        (figure~\ref{fig:cas-utilisation}) ;
   \item descriptions textuelles de 4 cas clés : s'authentifier, créer,
         modifier et encaisser une commande ;
   \item 4 diagrammes de séquence à travers les couches MVC ;
   \item diagramme d'états de la commande : Saisie, En préparation, Prête,
         Servie, Payée, Annulée ;
-  \item diagramme de classes : 10 entités et leur mapping Hibernate.
+  \item diagramme de classes : 10 entités et leur mapping Hibernate
+        (figure~\ref{fig:classes}).
 \end{itemize}
+
+% ---- Figure 1 : diagramme de cas d'utilisation (images/casutilisation)
+\subsubsection*{Diagramme de cas d'utilisation}
+Il montre qui utilise le système et pour faire quoi. Les trois acteurs héritent
+de \emph{Personnel}, ce qui leur donne à tous le cas \og S'authentifier \fg.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{images/casutilisation}
+  \caption{Diagramme de cas d'utilisation de l'application}
+  \label{fig:cas-utilisation}
+\end{figure}
+
+% ---- Figure 2 : diagramme de classes (images/classes)
+\subsubsection*{Diagramme de classes}
+Chaque classe devient une entité Hibernate (\texttt{@Entity}). Les tables MySQL
+sont générées automatiquement à partir de ces classes.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{images/classes}
+  \caption{Diagramme de classes (entités Hibernate)}
+  \label{fig:classes}
+\end{figure}
 
 \subsection{Mise en place technique}
 Projet Maven déployé sur Tomcat 10.1. Hibernate crée automatiquement les 10
@@ -179,16 +212,16 @@ une commande encore ouverte.
 \toprule
 \textbf{Étape} & \textbf{État} \\
 \midrule
-Cahier des charges                         & \etatFait\\
+
 Conception UML (5 diagrammes)              & \etatFait\\
 Mise en place Maven, Hibernate, MySQL      & \etatFait\\
 Authentification et rôles                  & \etatFait\\
 CRUD admin et stock                        & \etatFait\\
 Saisie, modification et tickets            & \etatFait\\
-Encaissement, ouverture et fermeture de la caisse & \etatFait\\
-Statistiques                               & \etatFait\\
-Tests unitaires                            & \etatFait\\
-Tests manuels de tous les scénarios        & \etatEnCours \\
+Encaissement, ouverture et fermeture de la caisse & \etatAFaire\\
+Statistiques                               & \etatAFaire\\
+Tests unitaires                            & \etatAFaire\\
+Tests manuels de tous les scénarios        & \etatAFaire \\
 Publication GitHub et répartition du binôme & \etatAFaire \\
 Rapport final et soutenance                & \etatEnCours \\
 \bottomrule
@@ -196,20 +229,7 @@ Rapport final et soutenance                & \etatEnCours \\
 \end{center}
 
 % ---------------------------------------------------------------------
-\section{Travail restant}
 
-Il reste surtout de la vérification et de la documentation, pas de nouvelle
-fonctionnalité.
-\begin{enumerate}
-  \item Tester à la main tous les scénarios des descriptions textuelles, y
-        compris les cas d'erreur, sur PC et sur téléphone.
-  \item Publier le dépôt sur GitHub, inviter le binôme et travailler par
-        branches et \emph{pull requests}.
-  \item Exporter les diagrammes UML en images et ajouter des captures d'écran
-        au rapport.
-  \item Finaliser le rapport : difficultés, limites, perspectives.
-  \item Préparer la démonstration de la soutenance.
-\end{enumerate}
 
 \paragraph{Limites connues.} Le paiement par carte est enregistré mais pas
 traité (pas de terminal bancaire). Une commande déjà partiellement payée ne peut
