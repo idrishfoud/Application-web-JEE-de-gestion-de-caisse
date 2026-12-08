@@ -3,6 +3,7 @@
 Application web **JEE** (Servlets + JSP + Hibernate + MySQL) pour gérer les commandes, la cuisine, l'encaissement et les statistiques d'un café / restaurant d'environ 40 tables.
 
 > Projet noté, module J2EE (Architecture JEE 1), ENSA Agadir.
+> Binôme : Idris HFOUD et Abdelilah MANSOURI. Rapport complet : [docs/rapport/rapport.pdf](docs/rapport/rapport.pdf).
 
 ## Fonctionnalités
 
@@ -22,6 +23,10 @@ Application web **JEE** (Servlets + JSP + Hibernate + MySQL) pour gérer les com
 
 ## Installation
 
+0. **Récupérer le projet** :
+   ```bash
+   git clone https://github.com/idrishfoud/Application-web-JEE-de-gestion-de-caisse.git
+   ```
 1. **Démarrer MySQL** (par exemple depuis le panneau XAMPP). La base `gestion_caisse` et ses tables sont créées **automatiquement** au premier démarrage (option `createDatabaseIfNotExist` + Hibernate).
 2. **Configurer la connexion**, au choix :
    - modifier `src/main/resources/hibernate.cfg.xml` (par défaut : `root` sans mot de passe, comme XAMPP) ;

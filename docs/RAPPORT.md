@@ -1,8 +1,9 @@
 # Rapport de projet : Gestion de caisse pour café / restaurant
 
 **Module** : J2EE, Architecture JEE 1, ENSA Agadir, Université Ibn Zohr
-**Binôme** : *Nom Prénom 1*, *Nom Prénom 2*
-**Dépôt GitHub** : *https://github.com/<compte>/gestion-caisse*
+**Binôme** : Idris HFOUD, Abdelilah MANSOURI
+**Dépôt GitHub** : https://github.com/idrishfoud/Application-web-JEE-de-gestion-de-caisse
+**Rapport complet (PDF)** : [docs/rapport/rapport.pdf](rapport/rapport.pdf)
 
 ---
 
